@@ -2326,46 +2326,54 @@ async function savePaymentMethods() {
   }
 }
 
+async function winnerAction(w, edit) {
+  const live=w.source==='live',kind=live?'live':'history',id=live?w.discord_id:w.id;
+  let pct;
+  if(edit){
+    const value=prompt(live?'Новый процент неиспользованной скидки (1–100)':'Новый процент в исторической записи (только отображение)',String(w.discount));
+    if(value===null)return;pct=Number(value);
+    if(!Number.isInteger(pct)||pct<1||pct>100){alert('Нужно число от 1 до 100');return;}
+  } else if(!confirm(live&&w.state==='available'?'Удалить из админки и отозвать неиспользованную скидку? Публичная история сохранится.':'Убрать запись из админки? История сайта и уже оформленные заказы сохранятся.'))return;
+  const status=document.getElementById('winnersStatus');
+  try{
+    const r=await adminFetch(BOT_API+'/admin/roulette/winner/'+(edit?'edit':'delete'),{master:true,method:'POST',body:{kind,id,...(edit?{discount:pct}:{})}});
+    const d=await r.json();if(!r.ok)throw Error(d.error||'Ошибка');
+    showStatus(status,d.announcement_unchanged?'Скидка изменена. Уже отправленное объявление в Discord не менялось.':edit?'Изменено':'Убрано из админки','ok');
+    await loadWinners();await loadPromoCodes();
+  }catch(e){showStatus(status,'Ошибка: '+e.message,'err');}
+}
+async function announceWinner(uid) {
+  if(!confirm('Убедись, что в канале рулетки отсутствует объявление об этом выигрыше. Отправить?'))return;
+  const status=document.getElementById('winnersStatus');
+  try{
+    const r=await adminFetch(BOT_API+'/admin/roulette/announce',{master:true,method:'POST',body:{discord_id:uid,confirm_missing:true}});
+    const d=await r.json();if(!r.ok)throw Error(d.error||'Ошибка');
+    showStatus(status,d.announcement?.status==='sent'?'Отправлено в Discord!':('Статус: '+d.announcement?.status+' · '+(d.announcement?.last_error||'')),d.announcement?.status==='sent'?'ok':'err');
+    await loadWinners();await loadPromoCodes();
+  }catch(e){showStatus(status,'Ошибка: '+e.message,'err');}
+}
 async function loadWinners() {
-  const container = document.getElementById('winnersList');
-  const badge = document.getElementById('winnersCount');
-  container.innerHTML = '<div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Загрузка...</div>';
-  try {
-    const res = await adminFetch(BOT_API + '/admin/winners?limit=30');
-    if (!res.ok) throw new Error('Сервер отклонил запрос (' + res.status + ')');
-    const data = await res.json();
-    const winners = data.winners || [];
-    if (badge) badge.textContent = winners.length;
-    if (!winners.length) {
-      container.innerHTML = '<div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Выигрышей пока нет</div>';
-      return;
-    }
-    container.innerHTML = winners.map(function(w) {
-      return '<div class="work-item">' +
-        '<div style="flex:1;min-width:0">' +
-          '<div class="work-type">' + escHtml(w.username || '—') + ' · <span style="color:#ff8888">' + w.discount + '%</span></div>' +
-          '<div class="work-file">' + escHtml(w.win_date || '') + '</div>' +
-        '</div>' +
-        '<button class="btn btn-sm" onclick="resendWinner(' + w.id + ')" style="width:auto;font-size:7px;flex-shrink:0" title="Отправить заново в Discord">↻ Переслать</button>' +
-      '</div>';
-    }).join('');
-  } catch(e) {
-    container.innerHTML = '<div style="font-size:7px;color:rgba(255,100,100,0.7);line-height:2">Ошибка: ' + e.message + '</div>';
+ const box=document.getElementById('winnersList'),badge=document.getElementById('winnersCount');
+ box.textContent='Загрузка…';
+ try{
+  const r=await adminFetch(BOT_API+'/admin/winners?limit=100');if(!r.ok)throw Error('HTTP '+r.status);
+  const rows=(await r.json()).winners||[];if(badge)badge.textContent=rows.length;box.textContent='';
+  if(!rows.length){box.textContent='Выигрышей пока нет';return;}
+  for(const w of rows){
+   const live=w.source==='live',el=document.createElement('div');el.className='work-item';
+   const col=document.createElement('div');col.style.cssText='flex:1;min-width:0';
+   const title=document.createElement('div');title.className='work-type';title.textContent=(w.username||'—')+' · '+w.discount+'%';
+   const line=document.createElement('div');line.className='work-file';line.textContent=(w.win_date||'')+' · '+(live?({available:'активна',used:'использована',unknown:'проверка'}[w.state]||w.state):'архив');
+   col.append(title,line);el.append(col);
+   const actions=document.createElement('div');actions.style.cssText='display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end';
+   const button=(label,fn,disabled=false)=>{const b=document.createElement('button');b.className='btn btn-sm';b.style.cssText='width:auto;flex-shrink:0;font-size:7px';b.textContent=label;b.disabled=disabled;b.addEventListener('click',fn);actions.append(b);};
+   if(live)button(w.announcement_status==='sent'?'✓ Отправлено':'↻ Переслать',()=>announceWinner(w.discord_id),w.announcement_status==='sent'||w.announcement_status==='sending');
+   button('✎ Изменить',()=>winnerAction(w,true),live&&w.state!=='available');
+   button('✕ Удалить',()=>winnerAction(w,false));
+   el.append(actions);box.append(el);
   }
+ }catch(e){box.textContent='Ошибка: '+e.message;}
 }
-
-async function resendWinner(id) {
-  const status = document.getElementById('winnersStatus');
-  showStatus(status, 'Отправляю...', 'info');
-  try {
-    const res = await adminFetch(BOT_API + '/admin/winners/' + id + '/resend', { master: true, method: 'POST', body: {} });
-    if (!res.ok) { const err = await res.json().catch(function(){return {};}); throw new Error(err.error || 'Сервер отклонил (' + res.status + ')'); }
-    showStatus(status, 'Отправлено в Discord!', 'ok');
-  } catch(e) {
-    showStatus(status, 'Ошибка: ' + e.message, 'err');
-  }
-}
-
 const categoryLabelsMap = { 'design': 'Дизайн', 'discord_bot': 'Discord бот', 'telegram_bot': 'Telegram бот', 'website': 'Сайт', 'other': 'Другое' };
 
 async function loadPromoCodes() {
