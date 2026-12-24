@@ -1,4 +1,4 @@
-const BAN_API = 'https://mez.up.railway.app';
+const BAN_API = 'https://mez-backend.zalupamusic.workers.dev';
 
 async function getBrowserFingerprintForBan() {
   try {

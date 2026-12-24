@@ -1,6 +1,29 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+<meta name="referrer" content="no-referrer">
+<script>
+/* MEZ Cloudflare: keep credentials out of URL; only rewrite fetch calls to our API. */
+(() => {
+ const endpoint = 'https://mez-backend.zalupamusic.workers.dev';
+ const original = window.fetch.bind(window);
+ window.fetch = (input, init) => {
+   try {
+     if (typeof input === 'string' || input instanceof URL) {
+       const u = new URL(input, location.href);
+       if (u.origin === new URL(endpoint).origin) {
+         const token = u.searchParams.get('session');
+         const headers = new Headers(init?.headers || {});
+         if (token) { headers.set('X-Session-Token', token); u.searchParams.delete('session'); }
+         u.searchParams.delete('test_key');
+         return original(u.toString(), {...init,headers});
+       }
+     }
+   } catch {}
+   return original(input,init);
+ };
+})();
+</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -262,7 +285,7 @@
     document.body.appendChild(el);
     var dismissed = false;
     el.querySelector('.vpn-banner-close').addEventListener('click', function () { dismissed = true; el.classList.remove('show'); });
-    function api() { return (typeof BAN_API !== 'undefined' && BAN_API) ? BAN_API : 'https://mez.up.railway.app'; }
+    function api() { return (typeof BAN_API !== 'undefined' && BAN_API) ? BAN_API : 'https://mez-backend.zalupamusic.workers.dev'; }
     function check() {
       var ctrl = new AbortController();
       var timer = setTimeout(function () { ctrl.abort(); }, 8000);

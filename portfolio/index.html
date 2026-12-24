@@ -1,6 +1,29 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+<meta name="referrer" content="no-referrer">
+<script>
+/* MEZ Cloudflare: keep credentials out of URL; only rewrite fetch calls to our API. */
+(() => {
+ const endpoint = 'https://mez-backend.zalupamusic.workers.dev';
+ const original = window.fetch.bind(window);
+ window.fetch = (input, init) => {
+   try {
+     if (typeof input === 'string' || input instanceof URL) {
+       const u = new URL(input, location.href);
+       if (u.origin === new URL(endpoint).origin) {
+         const token = u.searchParams.get('session');
+         const headers = new Headers(init?.headers || {});
+         if (token) { headers.set('X-Session-Token', token); u.searchParams.delete('session'); }
+         u.searchParams.delete('test_key');
+         return original(u.toString(), {...init,headers});
+       }
+     }
+   } catch {}
+   return original(input,init);
+ };
+})();
+</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Портфолио — Mezets | оформление Discord, VK, YouTube, форумов</title>
@@ -194,7 +217,7 @@
 </div>
 
 <script>
-  var API  = 'https://mez.up.railway.app';
+  var API  = 'https://mez-backend.zalupamusic.workers.dev';
   var SITE = 'https://mezets.github.io/mezets.design/';
   var CACHE_KEY = 'mezets_portfolio_page_v1';
   var CACHE_TTL = 30 * 24 * 3600 * 1000;
