@@ -1592,7 +1592,7 @@
 
         <div style="display:flex;gap:8px;margin:14px 0">
           <button class="btn btn-sm" onclick="cooldownClick(this,'dbtable',loadDbTable)" style="flex:1">🔄 Обновить</button>
-          <button class="btn btn-sm" onclick="toggleDbAddForm()" style="flex:1;border-color:rgba(0,200,0,0.35);color:#55ff55">➕ Добавить строку</button>
+          <button class="btn btn-sm" id="dbAddRowButton" hidden onclick="toggleDbAddForm()" style="flex:1;border-color:rgba(0,200,0,0.35);color:#55ff55">➕ Добавить строку</button>
         </div>
 
         <div style="background:rgba(88,101,242,0.05);border:1px solid rgba(88,101,242,0.25);border-radius:10px;padding:14px;margin-bottom:16px">
@@ -1627,6 +1627,7 @@
         <div class="chips" id="dbPager" style="margin-top:12px"></div>
       </div>
 
+      <div id="dataSearchMount"></div>
     </div><!-- /tabDb -->
     <div id="tabMonitor" class="tab-panel"><div id="monitorMount"></div></div>
     <div id="tabAudit" class="tab-panel"><div id="auditMount"></div></div>
@@ -1873,7 +1874,7 @@ function switchTab(tab) {
   if (tab === 'orders' && getAdminKey()) loadWinners();
   if (tab === 'orders' && getAdminKey()) loadPromoCodes();
   if (tab === 'maint' && getAdminKey()) loadMaintenance();
-  if (tab === 'db' && getAdminKey()) loadDbTablesList();
+  if (tab === 'db' && getAdminKey()) {loadDbTablesList();window.mountDataSearch(document.getElementById('dataSearchMount'));}
   if (tab === 'analytics') window.mountAnalytics(document.getElementById('analyticsMount'));
   if (tab === 'monitor') window.mountMonitor(document.getElementById('monitorMount'));
   if (tab === 'audit') window.mountAudit(document.getElementById('auditMount'));
@@ -3441,6 +3442,12 @@ let DB_CURRENT_PK = '';
 let DB_CURRENT_COLUMNS = [];
 let DB_TABLES_INFO = [];
 let DB_ROWS = [];
+let DB_CATEGORY_LABELS = {design:'Дизайн',discord_bot:'Discord-бот',telegram_bot:'Telegram-бот',website:'Сайт',other:'Другое'};
+const DB_ORDER_EDITABLE=new Set(['description','category','payment_method','estimated_price','final_price','discount_type','discount_value','discount_reason','status']);
+const DB_ENUMS={status:{new:'Новый',in_progress:'В работе',completed:'Выполнен',cancelled:'Отменён',archived:'Архивирован'},payment_method:{sbp:'СБП / перевод',card:'Карта',steam_gift:'Подарок Steam',steam_topup:'Баланс Steam'},discount_type:{percent:'Процент',fixed:'Фиксированная сумма'},source:{website:'Сайт',discord:'Discord',archive:'Восстановленный архив',sequence:'Служебная запись'},state:{available:'Доступна',used:'Использована',unknown:'Неизвестно'},delivery:{synced:'Синхронизировано',pending:'Ожидает отправки',uncertain:'Не подтверждено',not_linked:'Нет канала',stored:'Сохранено'}};
+const DB_BOOL=new Set(['banned','is_active','from_discord','show_author','is_new','important']);
+function dbOptions(table,col){return col==='category'?DB_CATEGORY_LABELS:DB_BOOL.has(col)?{'0':'Нет','1':'Да'}:DB_ENUMS[col]||null;}
+function dbCanEdit(table,col){return table==='orders'&&DB_ORDER_EDITABLE.has(col);}
 let DB_EDITS = {};
 let DB_VIEW = { q: '', sortCol: '', sortDir: 1, page: 0, size: 50 };
 
@@ -3461,6 +3468,8 @@ const DB_TABLE_LABELS = {
   order_attachments:    'Файлы заказов',
   order_access:         'Доступ к заказам',
   settings:             'Настройки',
+  roulette_discounts:   'Выданные скидки рулетки',
+  rules:                'Правила сервиса',
 };
 const DB_COL_LABELS = {
   id:'№', key:'Параметр', value:'Значение', current_num:'Текущий номер', rating:'Оценка', date_created:'Дата создания',
@@ -3477,6 +3486,7 @@ const DB_COL_LABELS = {
   discord_channel_id:'ID канала Discord', updated_at:'Обновлено', order_id:'Заказ №', author:'Автор', author_id:'ID автора',
   content:'Текст', from_discord:'Из Discord', discord_message_id:'ID сообщения Discord', message_id:'ID сообщения',
   discord_url:'Ссылка Discord', filename:'Имя файла', comment:'Комментарий', author_label:'Имя заказчика на сайте',
+  source:'Источник', delivery:'Доставка сообщения', login_at:'Последний вход', state:'Состояние скидки', awarded_at:'Выдана', discount_type:'Вид скидки', discount_value:'Величина скидки', discount_reason:'Причина скидки', review_json:'Привязанный отзыв', important:'Важно', title:'Заголовок', text:'Текст',
 };
 const DB_COL_BY_TABLE = {
   categories:  { name:'Код категории', label:'Название на сайте' },
@@ -3513,11 +3523,12 @@ async function loadDbTablesList() {
     if (!res.ok) throw new Error('Не удалось получить список таблиц');
     const data = await res.json();
     DB_TABLES_INFO = data.tables;
+    try{const c=await adminFetch(BOT_API+'/admin/categories');if(c.ok)for(const x of (await c.json()).categories||[])DB_CATEGORY_LABELS[x.name]=x.label;}catch{}
 
     list.innerHTML = data.tables.map(t => `
       <div class="db-dropdown-item ${t.name === DB_CURRENT_TABLE ? 'selected' : ''}" onclick="selectDbTable('${escHtml(t.name)}')">
         <span class="name">${escHtml(DB_TABLE_LABELS[t.name] || t.name)}</span>
-        <span class="meta">${escHtml(t.name)} · ключ: ${escHtml(t.pk)}</span>
+        <span class="meta">${t.count} записей · ключ: ${escHtml(dbColLabel(t.name,t.pk))}</span>
       </div>
     `).join('');
   } catch(e) {
@@ -3610,6 +3621,8 @@ function renderDbTable(rows) {
   const pager = document.getElementById('dbPager');
   toolbar.style.display = 'flex';
   document.getElementById('dbRowCount').textContent = DB_ROWS.length;
+  document.getElementById('dbAddForm').style.display='none';
+  const add=document.getElementById('dbAddRowButton');if(add)add.hidden=true;
 
   if (!DB_ROWS.length) {
     wrap.innerHTML = '<div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Таблица пуста</div>';
@@ -3639,7 +3652,7 @@ function renderDbTable(rows) {
   cols.forEach(c => {
     const arrow = DB_VIEW.sortCol === c ? (DB_VIEW.sortDir === 1 ? ' ▲' : ' ▼') : '';
     const hint = DB_COL_HINTS[c] || '';
-    html += `<th class="sortable" data-sort="${escHtml(c)}" title="${escHtml(hint || 'Нажми, чтобы отсортировать')}">${escHtml(dbColLabel(DB_CURRENT_TABLE, c))}${c === pk ? ' 🔑' : ''}${arrow}<div class="th-tech">${escHtml(c)}</div></th>`;
+    html += `<th class="sortable" data-sort="${escHtml(c)}" title="${escHtml(hint || 'Нажми, чтобы отсортировать')}">${escHtml(dbColLabel(DB_CURRENT_TABLE, c))}${c === pk ? ' 🔑' : ''}${arrow}</th>`;
   });
   html += '<th>Действия</th></tr></thead><tbody>';
 
@@ -3652,15 +3665,17 @@ function renderDbTable(rows) {
       const cls = [isPk ? 'pk-field' : '', dbFieldClass(c)].filter(Boolean).join(' ');
       const isEmptyMsgId = (c === 'message_id' && DB_CURRENT_TABLE === 'order_ratings' && !val);
       const ph = isEmptyMsgId ? 'В Discord: режим разработчика → ПКМ на сообщении → Copy Message ID' : '';
-      html += `<td><input class="${cls}" data-col="${escHtml(c)}" value="${escHtml(val)}" placeholder="${escHtml(ph)}" title="${escHtml(dbColLabel(DB_CURRENT_TABLE, c))}" ${isPk ? 'readonly' : ''}></td>`;
+      const editable=!isPk&&dbCanEdit(DB_CURRENT_TABLE,c)&&!(row.source==='archive'&&c==='status');
+      const opts=dbOptions(DB_CURRENT_TABLE,c);
+      if(opts){const choices={'':'—',...opts};if(val&&!Object.hasOwn(choices,String(val)))choices[val]=String(val);html+=`<td><select class="${cls}" data-col="${escHtml(c)}" title="${escHtml(dbColLabel(DB_CURRENT_TABLE,c))}" ${editable?'':'disabled'} style="min-width:110px;margin:0;padding:7px">${Object.entries(choices).map(([v,label])=>`<option value="${escHtml(v)}" ${String(val)===v?'selected':''}>${escHtml(label)}</option>`).join('')}</select></td>`;}
+      else html += `<td><input class="${cls}" data-col="${escHtml(c)}" value="${escHtml(val)}" placeholder="${escHtml(ph)}" title="${escHtml(dbColLabel(DB_CURRENT_TABLE, c))}" ${editable?'':'readonly'}></td>`;
     });
     const reviewBtn = (DB_CURRENT_TABLE === 'order_ratings' && row.message_id)
       ? `<button class="save-btn" style="border-color:rgba(88,101,242,0.4);color:#8ea1ff" title="Редактировать отзыв в Discord" onclick="showReviewEditor('${escHtml(row.message_id)}')">💬</button>`
       : '';
     html += `<td class="db-row-actions">
       ${reviewBtn}
-      <button class="save-btn" title="Сохранить строку" onclick="saveDbRow(${i})">💾</button>
-      <button class="del-btn" title="Удалить строку" onclick="deleteDbRow(${i})">🗑️</button>
+      ${DB_CURRENT_TABLE==='orders'?`<button class="save-btn" title="Сохранить изменения" onclick="saveDbRow(${i})">💾</button>`:''}
     </td></tr>`;
   });
   html += '</tbody></table>';
@@ -3773,7 +3788,7 @@ document.getElementById('dbTableWrap').addEventListener('click', (e) => {
 });
 document.getElementById('dbTableWrap').addEventListener('input', (e) => {
   const inp = e.target;
-  if (!inp.dataset || !inp.dataset.col) return;
+  if (!inp.dataset || !inp.dataset.col || inp.disabled || inp.readOnly || !dbCanEdit(DB_CURRENT_TABLE,inp.dataset.col)) return;
   const tr = inp.closest('tr');
   const i = Number(tr.dataset.row);
   const col = inp.dataset.col;
@@ -5543,9 +5558,10 @@ if (localStorage.getItem('mz_admin_key')) { fetchWorks().then(refreshPickers).ca
     document.addEventListener('mouseleave', () => root.classList.remove('cur-on'));
   })();
 </script>
-<script src="analytics.js?v=1.4.1"></script>
-<script src="monitor.js?v=1.4.1"></script>
-<script src="audit.js?v=1.4.1"></script>
-<script src="backup.js?v=1.4.1"></script>
+<script src="analytics.js?v=1.4.2"></script>
+<script src="monitor.js?v=1.4.2"></script>
+<script src="audit.js?v=1.4.2"></script>
+<script src="backup.js?v=1.4.2"></script>
+<script src="data-search.js?v=1.4.2"></script>
 </body>
 </html>
