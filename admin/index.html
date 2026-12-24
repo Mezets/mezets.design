@@ -977,7 +977,7 @@
   window.addEventListener('online', function () { if (shownKind === 'offline') hide(); });
 })();
 </script>
-<link rel="stylesheet" href="admin-theme.css?v=1.4.2-style2">
+<link rel="stylesheet" href="admin-theme.css?v=1.4.3">
 </head>
 <body>
 
@@ -3446,7 +3446,7 @@ let DB_ROWS = [];
 let DB_CATEGORY_LABELS = {design:'Дизайн',discord_bot:'Discord-бот',telegram_bot:'Telegram-бот',website:'Сайт',other:'Другое'};
 const DB_ORDER_EDITABLE=new Set(['description','category','payment_method','estimated_price','final_price','discount_type','discount_value','discount_reason','status']);
 const DB_ENUMS={status:{new:'Новый',in_progress:'В работе',completed:'Выполнен',cancelled:'Отменён',archived:'Архивирован'},payment_method:{sbp:'СБП / перевод',card:'Карта',steam_gift:'Подарок Steam',steam_topup:'Баланс Steam'},discount_type:{percent:'Процент',fixed:'Фиксированная сумма'},source:{website:'Сайт',discord:'Discord',archive:'Восстановленный архив',sequence:'Служебная запись'},state:{available:'Доступна',used:'Использована',unknown:'Неизвестно'},delivery:{synced:'Синхронизировано',pending:'Ожидает отправки',uncertain:'Не подтверждено',not_linked:'Нет канала',stored:'Сохранено'}};
-const DB_BOOL=new Set(['banned','is_active','from_discord','show_author','is_new','important']);
+const DB_BOOL=new Set(['banned','is_active','from_discord','show_author','is_new','important','identity_metadata_only']);
 function dbOptions(table,col){return col==='category'?DB_CATEGORY_LABELS:DB_BOOL.has(col)?{'0':'Нет','1':'Да'}:DB_ENUMS[col]||null;}
 function dbCanEdit(table,col){return table==='orders'&&DB_ORDER_EDITABLE.has(col);}
 let DB_EDITS = {};
@@ -3470,6 +3470,7 @@ const DB_TABLE_LABELS = {
   order_access:         'Доступ к заказам',
   settings:             'Настройки',
   roulette_discounts:   'Выданные скидки рулетки',
+  roulette_history:     'Архив выигрышей рулетки',
   rules:                'Правила сервиса',
 };
 const DB_COL_LABELS = {
@@ -3487,7 +3488,7 @@ const DB_COL_LABELS = {
   discord_channel_id:'ID канала Discord', updated_at:'Обновлено', order_id:'Заказ №', author:'Автор', author_id:'ID автора',
   content:'Текст', from_discord:'Из Discord', discord_message_id:'ID сообщения Discord', message_id:'ID сообщения',
   discord_url:'Ссылка Discord', filename:'Имя файла', comment:'Комментарий', author_label:'Имя заказчика на сайте',
-  source:'Источник', delivery:'Доставка сообщения', login_at:'Последний вход', state:'Состояние скидки', awarded_at:'Выдана', discount_type:'Вид скидки', discount_value:'Величина скидки', discount_reason:'Причина скидки', review_json:'Привязанный отзыв', important:'Важно', title:'Заголовок', text:'Текст',
+  identity_metadata_only:'ID для истории, без доступа', source:'Источник', delivery:'Доставка сообщения', login_at:'Последний вход', state:'Состояние скидки', awarded_at:'Выдана', discount_type:'Вид скидки', discount_value:'Величина скидки', discount_reason:'Причина скидки', review_json:'Привязанный отзыв', important:'Важно', title:'Заголовок', text:'Текст',
 };
 const DB_COL_BY_TABLE = {
   categories:  { name:'Код категории', label:'Название на сайте' },
@@ -5559,10 +5560,10 @@ if (localStorage.getItem('mz_admin_key')) { fetchWorks().then(refreshPickers).ca
     document.addEventListener('mouseleave', () => root.classList.remove('cur-on'));
   })();
 </script>
-<script src="analytics.js?v=1.4.2-style2"></script>
-<script src="monitor.js?v=1.4.2-style2"></script>
-<script src="audit.js?v=1.4.2-style2"></script>
-<script src="backup.js?v=1.4.2-style2"></script>
-<script src="data-search.js?v=1.4.2-style2"></script>
+<script src="analytics.js?v=1.4.3"></script>
+<script src="monitor.js?v=1.4.3"></script>
+<script src="audit.js?v=1.4.3"></script>
+<script src="backup.js?v=1.4.3"></script>
+<script src="data-search.js?v=1.4.3"></script>
 </body>
 </html>
