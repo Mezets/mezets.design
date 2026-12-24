@@ -45,92 +45,32 @@ async function getBrowserFingerprintForBan() {
 }
 
 let banEnforced = false;
+let banPreviousOverflow = '';
+let banInert = [];
 function enforceBanOverlay(reason) {
-  const overlay = document.getElementById('banOverlay');
-  const reasonLine = document.getElementById('banReasonLine');
-  if (!overlay) return;
-  overlay.style.display = 'flex';
-  document.body.style.overflow = 'hidden';
-  if (reason && reasonLine) {
-    reasonLine.textContent = 'Причина: ' + reason;
-    reasonLine.style.display = 'block';
+  const overlay=document.getElementById('banOverlay'),reasonLine=document.getElementById('banReasonLine');
+  if(!overlay)return;
+  if(!banEnforced){
+    banEnforced=true;banPreviousOverflow=document.body.style.overflow;
+    banInert=Array.from(document.body.children).filter(el=>el!==overlay&&el.id!=='banSound'&&!el.inert);
+    for(const el of banInert)el.inert=true;
   }
-  if (!banEnforced) {
-    banEnforced = true;
-
-    Array.from(document.body.children).forEach(el => {
-      if (el.id !== 'banOverlay' && el.id !== 'banSound') el.remove();
-    });
-
-    const snd = document.getElementById('banSound');
-    if (snd) {
-      snd.currentTime = 0;
-      const playPromise = snd.play();
-      if (playPromise && playPromise.catch) {
-        playPromise.catch(() => {
-          const retry = () => { snd.currentTime = 0; snd.play().catch(()=>{}); };
-          document.addEventListener('click', retry, { once: true });
-          document.addEventListener('keydown', retry, { once: true });
-          document.addEventListener('touchstart', retry, { once: true });
-        });
-      }
-    }
-
-    document.addEventListener('keydown', e => {
-      if (e.key === 'F12') e.preventDefault();
-      if (e.ctrlKey && e.shiftKey && ['I','J','C','K'].includes(e.key.toUpperCase())) e.preventDefault();
-      if (e.ctrlKey && e.key.toUpperCase() === 'U') e.preventDefault();
-    }, true);
-    document.addEventListener('contextmenu', e => e.preventDefault(), true);
-
-    const mo = new MutationObserver(() => {
-      const ov = document.getElementById('banOverlay');
-      if (!ov || ov.style.display !== 'flex') {
-        location.reload();
-      }
-    });
-    mo.observe(overlay, { attributes: true, attributeFilter: ['style','class'] });
-    mo.observe(document.body, { childList: true });
-
-    setInterval(() => {
-      const ov = document.getElementById('banOverlay');
-      if (ov) { ov.style.display = 'flex'; document.body.style.overflow = 'hidden'; }
-    }, 800);
-
-    let ddtWarned = false;
-    setInterval(() => {
-      const wDiff = window.outerWidth  - window.innerWidth;
-      const hDiff = window.outerHeight - window.innerHeight;
-      if (wDiff > 160 || hDiff > 160) {
-        if (!ddtWarned) { ddtWarned = true; }
-        location.reload();
-      } else {
-        ddtWarned = false;
-      }
-    }, 1000);
-  }
+  overlay.style.display='flex';overlay.setAttribute('role','alert');document.body.style.overflow='hidden';
+  if(reasonLine){reasonLine.textContent=reason?'Причина: '+reason:'';reasonLine.style.display=reason?'block':'none';}
 }
-
-function hideLoadingGate() {
-  const gate = document.getElementById('loadingGate');
-  if (gate) gate.style.display = 'none';
+function clearBanOverlay(){
+ if(!banEnforced)return;
+ const overlay=document.getElementById('banOverlay');if(overlay)overlay.style.display='none';
+ for(const el of banInert)el.inert=false;banInert=[];banEnforced=false;document.body.style.overflow=banPreviousOverflow;
 }
-
-async function checkSiteBanOnLoad() {
-  const session = localStorage.getItem('mezets_session') || '';
-  const fp = session ? await getBrowserFingerprintForBan() : "";
-  try {
-    const params = new URLSearchParams();
-    if (session) params.set('session', session);
-    if (fp) params.set('fp', fp);
-    const res  = await fetch(`${BAN_API}/check-ban?${params.toString()}`, { mode: 'cors' });
-    const data = await res.json();
-    if (data.banned) enforceBanOverlay(data.reason);
-    else hideLoadingGate();
-  } catch(e) {
-    hideLoadingGate(); // бэкенд недоступен — не блокируем сайт всем подряд
-  }
-  fetch(`${BAN_API}/track-visit?fp=${encodeURIComponent(fp)}&session=${encodeURIComponent(session)}`, { mode: 'cors' }).catch(()=>{});
+function hideLoadingGate(){const gate=document.getElementById('loadingGate');if(gate)gate.style.display='none';}
+async function checkSiteBanOnLoad(){
+ const session=localStorage.getItem('mezets_session')||'';
+ try{
+  const res=await fetch(BAN_API+'/check-ban',{mode:'cors',cache:'no-store',headers:session?{'X-Session-Token':session}:{}});
+  if(!res.ok)throw Error('check_failed');const data=await res.json();
+  if(data.banned)enforceBanOverlay(data.reason);else clearBanOverlay();hideLoadingGate();
+ }catch{hideLoadingGate();} // A network failure does not clear a previously verified ban.
 }
 
 async function checkMaintenance() {

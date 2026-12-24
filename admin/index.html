@@ -98,6 +98,8 @@
     input[type="text"],
     input[type="password"],
     input[type="number"],
+    #orderFiltersForm input[type="date"],
+    #orderFiltersForm input[type="search"],
     textarea,
     select {
       width: 100%;
@@ -452,9 +454,10 @@
       display: flex;
       gap: 8px;
       margin-bottom: 22px;
+      flex-wrap: wrap;
     }
     .tab {
-      flex: 1;
+      flex: 1 1 112px;
       padding: 10px 6px;
       font-family: 'Press Start 2P', monospace;
       font-size: 7px;
@@ -1022,7 +1025,8 @@
     </div>
 
     <div class="tabs" id="tabsBar">
-      <button class="tab active" onclick="switchTab('upload')">📤 ЗАГРУЗИТЬ</button>
+      <button class="tab active" onclick="switchTab('analytics')">📊 СТАТИСТИКА</button>
+      <button class="tab" onclick="switchTab('upload')">📤 ЗАГРУЗИТЬ</button>
       <button class="tab" onclick="switchTab('manage')">📋 РАБОТЫ</button>
       <button class="tab" onclick="switchTab('prices')">💰 ЦЕНЫ</button>
       <button class="tab" onclick="switchTab('rules')">📜 ПРАВИЛА</button>
@@ -1030,9 +1034,13 @@
       <button class="tab" onclick="switchTab('orders')">📦 ЗАКАЗЫ</button>
       <button class="tab" onclick="switchTab('maint')">🛠️ ТЕХРАБОТЫ</button>
       <button class="tab" onclick="switchTab('db')">🗄️ БД</button>
+      <button class="tab" onclick="switchTab('monitor')">🤖 БОТ</button>
+      <button class="tab" onclick="switchTab('audit')">🧾 ЖУРНАЛ</button>
+      <button class="tab" onclick="switchTab('backup')">💾 БЭКАП</button>
     </div>
 
-    <div id="tabUpload" class="tab-panel active">
+    <div id="tabAnalytics" class="tab-panel active"><div id="analyticsMount"></div></div>
+    <div id="tabUpload" class="tab-panel">
       <div class="card">
         <div class="card-title">📁 НОВАЯ РАБОТА</div>
 
@@ -1302,15 +1310,47 @@
 
       <div class="card">
         <div class="card-title">📋 ЗАКАЗЫ С САЙТА <span class="badge" id="ordersCount">0</span></div>
-        <div style="display:flex;gap:8px;margin-bottom:14px">
-          <input type="text" id="orderSearchInput" placeholder="Ник, Discord ID или IP" style="flex:1;font-size:7px">
-          <button class="btn btn-sm" onclick="searchOrders()" style="width:auto">Найти</button>
-          <button class="btn btn-sm" onclick="loadOrders()" style="width:auto">Все</button>
-        </div>
+        <form id="orderFiltersForm" onsubmit="event.preventDefault();searchOrders()" style="margin-bottom:14px">
+          <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+            <label style="flex:1;min-width:170px;font-size:7px;line-height:1.6;color:rgba(255,200,200,.65)">КЛИЕНТ / ЗАКАЗ
+              <input type="search" id="orderSearchInput" placeholder="Ник, Discord ID, IP или № заказа" maxlength="100" style="width:100%;margin-top:5px;font-size:9px">
+            </label>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px">
+            <label style="font-size:7px;line-height:1.6;color:rgba(255,200,200,.65)">СТАТУС
+              <select id="orderFilterStatus" style="width:100%;margin-top:5px;font-size:9px">
+                <option value="">Все статусы</option><option value="new">Новый</option><option value="in_progress">В работе</option>
+                <option value="completed">Выполнен</option><option value="cancelled">Отменён</option><option value="archived">Архивирован</option>
+              </select>
+            </label>
+            <label style="font-size:7px;line-height:1.6;color:rgba(255,200,200,.65)">ОПЛАТА
+              <select id="orderFilterPayment" style="width:100%;margin-top:5px;font-size:9px">
+                <option value="">Все способы</option><option value="sbp">СБП / Перевод</option><option value="card">Банковская карта</option>
+                <option value="steam_gift">Подарок Steam</option><option value="steam_topup">Баланс Steam</option>
+                <option value="none">Не указано</option><option value="other">Другой способ</option>
+              </select>
+            </label>
+            <label style="font-size:7px;line-height:1.6;color:rgba(255,200,200,.65)">С ДАТЫ (МСК)
+              <input type="date" id="orderFilterFrom" style="width:100%;margin-top:5px;font-size:9px;color-scheme:dark">
+            </label>
+            <label style="font-size:7px;line-height:1.6;color:rgba(255,200,200,.65)">ПО ДАТУ (МСК)
+              <input type="date" id="orderFilterTo" style="width:100%;margin-top:5px;font-size:9px;color-scheme:dark">
+            </label>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="submit" class="btn btn-sm" style="width:auto;flex:1">Найти</button>
+            <button type="button" class="btn btn-sm" onclick="resetOrderFilters()" style="width:auto">Сбросить / Все</button>
+          </div>
+        </form>
         <div id="ordersList" class="works-list" style="max-height:400px;overflow-y:auto">
           <div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2;text-align:center;padding:20px">Загрузка...</div>
         </div>
-        <div class="status" id="ordersSearchStatus"></div>
+        <div id="orderPagination" style="display:none;align-items:center;justify-content:space-between;margin-top:12px;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-sm" id="orderPrevPage" onclick="changeOrderPage(-1)" style="width:auto">← Назад</button>
+          <span id="orderPageInfo" style="font-size:9px;color:rgba(255,200,200,.65)" aria-live="polite"></span>
+          <button type="button" class="btn btn-sm" id="orderNextPage" onclick="changeOrderPage(1)" style="width:auto">Вперёд →</button>
+        </div>
+        <div class="status" id="ordersSearchStatus" role="status" aria-live="polite"></div>
         <div style="margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,0,0,0.15)">
           <div style="font-size:7px;color:rgba(255,200,200,0.4);margin-bottom:8px">Номер следующего заказа</div>
           <div style="display:flex;gap:8px">
@@ -1498,8 +1538,7 @@
         <div class="works-list" id="promoCodesList"></div>
       </div>
 
-    </div>
-  </div>
+    </div><!-- /tabOrders -->
 
     <div id="tabMaint" class="tab-panel">
       <div class="card">
@@ -1588,6 +1627,10 @@
         <div class="chips" id="dbPager" style="margin-top:12px"></div>
       </div>
 
+    </div><!-- /tabDb -->
+    <div id="tabMonitor" class="tab-panel"><div id="monitorMount"></div></div>
+    <div id="tabAudit" class="tab-panel"><div id="auditMount"></div></div>
+    <div id="tabBackup" class="tab-panel"><div id="backupMount"></div></div>
   </div><!-- /mainScreen -->
 </div><!-- /wrap -->
 
@@ -1813,12 +1856,12 @@ function enterUsersGate() {
 }
 
 function switchTab(tab) {
-  const order = ['upload','manage','prices','rules','users','orders','maint','db'];
-  const tabButtons = document.querySelectorAll('.tab');
+  const order = ['analytics','upload','manage','prices','rules','users','orders','maint','db','monitor','audit','backup'];
+  const tabButtons = document.querySelectorAll('#tabsBar .tab');
   tabButtons.forEach((t,i) => t.classList.toggle('active', order[i]===tab));
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
-  document.querySelector('.wrap').classList.toggle('wrap-wide', tab === 'users' || tab === 'orders' || tab === 'db' || tab === 'manage');
+  document.querySelector('.wrap').classList.toggle('wrap-wide', ['analytics','users','orders','db','manage','monitor','audit','backup'].includes(tab));
   if (tab === 'manage') loadWorks();
   if (tab === 'upload') { fetchWorks().then(refreshPickers).catch(() => {}); }
   if (tab === 'users' && localStorage.getItem('mz_admin_key')) { pollProfiles(); }
@@ -1831,6 +1874,10 @@ function switchTab(tab) {
   if (tab === 'orders' && getAdminKey()) loadPromoCodes();
   if (tab === 'maint' && getAdminKey()) loadMaintenance();
   if (tab === 'db' && getAdminKey()) loadDbTablesList();
+  if (tab === 'analytics') window.mountAnalytics(document.getElementById('analyticsMount'));
+  if (tab === 'monitor') window.mountMonitor(document.getElementById('monitorMount'));
+  if (tab === 'audit') window.mountAudit(document.getElementById('auditMount'));
+  if (tab === 'backup') window.mountBackup(document.getElementById('backupMount'));
 }
 
 async function login() {
@@ -1869,6 +1916,7 @@ async function login() {
 
     document.getElementById('loginScreen').style.display = 'none';
     document.getElementById('mainScreen').style.display = 'block';
+    switchTab('analytics');
     showStatus(status, '', '');
   } catch(e) {
     showStatus(status, e.message, 'err');
@@ -1884,6 +1932,7 @@ function logoutAdmin() {
   localStorage.removeItem('mz_branch');
   localStorage.removeItem('mz_admin_key');
   localStorage.removeItem('mz_session_ts');
+  sessionStorage.removeItem('mezets_admin_master_key');
   location.reload();
 }
 
@@ -2326,7 +2375,7 @@ async function savePaymentMethods() {
   }
 }
 
-function winnerDialog({title,message,select=false,secret=false,value,confirmText='Подтвердить',danger=false}){
+function winnerDialog({title,message,select=false,secret=false,textInput=false,value,confirmText='Подтвердить',danger=false}){
  return new Promise(resolve=>{
   const previous=document.activeElement;
   const overlay=document.createElement('div');overlay.style.cssText='position:fixed;inset:0;display:grid;place-items:center;z-index:99999;background:rgba(0,0,0,0.78);backdrop-filter:blur(8px);padding:16px';
@@ -2335,6 +2384,7 @@ function winnerDialog({title,message,select=false,secret=false,value,confirmText
   const info=document.createElement('p');info.textContent=message;info.style.cssText='margin:0 0 16px;color:#dfbaba';
   panel.append(h,info);let input;
   if(select){input=document.createElement('select');input.style.cssText='width:100%;margin-bottom:20px;padding:12px;border:1px solid #883333;background:#1a0505;color:#fff;border-radius:10px;font-size:14px';input.setAttribute('aria-label','Процент скидки');const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Выберите скидку';input.append(placeholder);for(const n of [10,25,42,50,67,75,100]){const op=document.createElement('option');op.value=String(n);op.textContent=n+'%';input.append(op);}input.value=[10,25,42,50,67,75,100].includes(Number(value))?String(value):'';panel.append(input);}
+  if(textInput){input=document.createElement('input');input.type='text';input.placeholder='Причина (необязательно)';input.maxLength=300;input.setAttribute('aria-label','Причина');input.style.cssText='width:100%;margin-bottom:20px;padding:12px;border:1px solid #883333;background:#1a0505;color:#fff;border-radius:10px;font-size:14px;box-sizing:border-box';panel.append(input);}
   if(secret){input=document.createElement('input');input.type='password';input.autocomplete='off';input.placeholder='Мастер-ключ';input.setAttribute('aria-label','Мастер-ключ');input.style.cssText='width:100%;margin-bottom:20px;padding:12px;border:1px solid #883333;background:#1a0505;color:#fff;border-radius:10px;font-size:14px;box-sizing:border-box';panel.append(input);}
   const row=document.createElement('div');row.style.cssText='display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap';
   const cancel=document.createElement('button');cancel.className='btn btn-sm';cancel.textContent='Отмена';cancel.style.cssText='width:auto;color:#ddd;padding:10px 16px';
@@ -2342,7 +2392,7 @@ function winnerDialog({title,message,select=false,secret=false,value,confirmText
   if(select||secret){ok.disabled=!input.value;input.addEventListener(secret?'input':'change',()=>ok.disabled=!input.value.trim());}
   const finish=v=>{document.removeEventListener('keydown',key);overlay.remove();previous?.focus();resolve(v)};
   const key=e=>{if(e.key==='Escape'){e.preventDefault();finish(null);}if(e.key==='Tab'){const focusable=[...(input?[input]:[]),cancel,ok].filter(x=>!x.disabled);if(e.shiftKey&&document.activeElement===focusable[0]){e.preventDefault();focusable.at(-1)?.focus();}else if(!e.shiftKey&&document.activeElement===focusable.at(-1)){e.preventDefault();focusable[0]?.focus();}}};
-  cancel.onclick=()=>finish(null);ok.onclick=()=>finish(select?Number(input.value):secret?input.value.trim():true);overlay.onclick=e=>{if(e.target===overlay)finish(null);};
+  cancel.onclick=()=>finish(null);ok.onclick=()=>finish(select?Number(input.value):secret||textInput?input.value.trim():true);overlay.onclick=e=>{if(e.target===overlay)finish(null);};
   row.append(cancel,ok);panel.append(row);overlay.append(panel);document.body.append(overlay);document.addEventListener('keydown',key);(input||cancel).focus();
  });
 }
@@ -3133,10 +3183,10 @@ async function unbanGuest(id) {
 async function banUser(discordId) {
   const masterKey = getMasterKey();
   if (!masterKey) { showStatus(document.getElementById('usersStatus'), 'Введи мастер-ключ (не сохраняется)', 'err'); return; }
-  const reason = prompt('Причина бана (можно пусто):', '') || '';
+  const reason=await winnerDialog({title:'Заблокировать пользователя',message:'Доступ к аккаунту на сайте будет заблокирован. Заказы и переписка сохранятся.',textInput:true,confirmText:'Заблокировать',danger:true});if(reason===null)return;
   const status = document.getElementById('usersStatus');
   try {
-    const res = await adminFetch(`${BOT_API}/admin/ban?discord_id=${encodeURIComponent(discordId)}&reason=${encodeURIComponent(reason)}`, { master: true });
+    const res = await adminFetch(`${BOT_API}/admin/ban`, { master: true, method:'POST', body:{discord_id:discordId,reason} });
     if (res.status === 403) throw new Error('Неверный мастер-ключ');
     if (!res.ok) throw new Error('Не удалось забанить');
     showStatus(status, 'Пользователь забанен', 'ok');
@@ -3150,10 +3200,10 @@ async function banUser(discordId) {
 async function unbanUser(discordId) {
   const masterKey = getMasterKey();
   if (!masterKey) { showStatus(document.getElementById('usersStatus'), 'Введи мастер-ключ (не сохраняется)', 'err'); return; }
-  if (!confirm('Снять бан с этого пользователя?')) return;
+  if(!await winnerDialog({title:'Снять блокировку',message:'Пользователь сможет снова войти на сайт через Discord.',confirmText:'Разблокировать'}))return;
   const status = document.getElementById('usersStatus');
   try {
-    const res = await adminFetch(`${BOT_API}/admin/unban?discord_id=${encodeURIComponent(discordId)}`, { master: true });
+    const res = await adminFetch(`${BOT_API}/admin/unban`, { master: true, method:'POST', body:{discord_id:discordId} });
     if (res.status === 403) throw new Error('Неверный мастер-ключ');
     if (!res.ok) throw new Error('Не удалось разбанить');
     showStatus(status, 'Бан снят', 'ok');
@@ -3311,7 +3361,7 @@ async function banIp() {
   if (!ip) { showStatus(status, 'Впиши IP-адрес', 'err'); return; }
 
   try {
-    const res = await adminFetch(`${BOT_API}/admin/ban-ip?ip=${encodeURIComponent(ip)}&reason=${encodeURIComponent(reason)}`, { master: true });
+    const res = await adminFetch(`${BOT_API}/admin/ban-ip`, { master: true, method:'POST', body:{ip,reason} });
     if (res.status === 403) throw new Error('Неверный ключ или мастер-ключ');
     if (!res.ok) throw new Error('Не удалось забанить IP');
     document.getElementById('banIpInput').value = '';
@@ -3329,7 +3379,7 @@ async function unbanIp(ip) {
   if (!masterKey) { showStatus(status, 'Введи мастер-ключ (не сохраняется)', 'err'); return; }
   if (!confirm(`Разбанить IP ${ip}?`)) return;
   try {
-    const res = await adminFetch(`${BOT_API}/admin/unban-ip?ip=${encodeURIComponent(ip)}`, { master: true });
+    const res = await adminFetch(`${BOT_API}/admin/unban-ip`, { master: true, method:'POST', body:{ip} });
     if (res.status === 403) throw new Error('Неверный ключ или мастер-ключ');
     if (!res.ok) throw new Error('Не удалось разбанить');
     showStatus(status, 'IP разбанен', 'ok');
@@ -3836,70 +3886,117 @@ async function deleteCategory(catId) {
   }
 }
 
-async function searchOrders() {
-  const status = document.getElementById('ordersSearchStatus');
-  const query = document.getElementById('orderSearchInput').value.trim();
-  if (!query) { showStatus(status, 'Введи данные для поиска', 'err'); return; }
-  try {
-    const res = await adminFetch(BOT_API + '/admin/order-search?q=' + encodeURIComponent(query));
-    if (!res.ok) throw new Error('Ошибка поиска');
-    const data = await res.json();
-    const list = document.getElementById('ordersList');
-    if (!data.users || data.users.length === 0) {
-      list.innerHTML = '<div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Ничего не найдено</div>';
-      showStatus(status, 'Не найдено', 'info');
-      return;
-    }
-    list.innerHTML = data.users.flatMap(function(u) {
-      return (u.orders || []).map(function(o) {
-        return '<div class="work-item">' +
-          '<div style="flex:1;min-width:0">' +
-            '<div class="work-type">Заказ #' + o.id + ' · ' + (o.category || '—') + '</div>' +
-            '<div class="work-file">' + (o.status || '—') + ' · ' + (o.created_at || '—') + ' · ' + (o.estimated_price ?? '?') + '₽</div>' +
-          '</div>' +
-          '<a class="btn btn-sm" href="/mezets.design/order/?id=' + o.id + '" target="_blank" style="width:auto;border-color:rgba(88,101,242,0.4);color:#8ea1ff">Чат</a>' +
-        '</div>';
-      });
-    }).join('');
-    showStatus(status, 'Найдено пользователей: ' + data.users.length, 'ok');
-  } catch(e) {
-    showStatus(status, 'Ошибка: ' + e.message, 'err');
-  }
-}
+// The active query is retained after changing/deleting an order or switching tabs.
+const ORDERS_PAGE_SIZE = 100;
 let ACTIVE_CHAT_ORDER_ID = null;
 let CHAT_POLL_TIMER = null;
 let LAST_LOADED_ORDERS = [];
+let ORDER_FILTERS = {};
+let ORDER_OFFSET = 0;
+let ORDER_TOTAL = 0;
+let ORDER_SEARCH_SEQ = 0;
 const ORDER_CATEGORY_LABELS = { 'design': 'Дизайн', 'discord_bot': 'Discord бот', 'telegram_bot': 'Telegram бот', 'website': 'Сайт', 'other': 'Другое' };
+const ORDER_STATUS_LABELS = { new:'Новый', in_progress:'В работе', completed:'Выполнен', cancelled:'Отменён', archived:'Архивирован' };
+const ORDER_PAYMENT_LABELS = { sbp:'СБП / Перевод', card:'Банковская карта', steam_gift:'Подарок Steam', steam_topup:'Баланс Steam' };
+const ORDER_FILTER_IDS = { q:'orderSearchInput', status:'orderFilterStatus', payment:'orderFilterPayment', from:'orderFilterFrom', to:'orderFilterTo' };
 
+async function searchOrders() {
+  const values = {};
+  for (const [k,id] of Object.entries(ORDER_FILTER_IDS)) values[k] = document.getElementById(id).value.trim();
+  if (values.from && values.to && values.from > values.to) {
+    showStatus(document.getElementById('ordersSearchStatus'),'Дата начала должна быть не позже даты окончания','err');
+    return;
+  }
+  ORDER_FILTERS = values;
+  ORDER_OFFSET = 0;
+  await loadOrders();
+}
+async function resetOrderFilters() {
+  for (const id of Object.values(ORDER_FILTER_IDS)) document.getElementById(id).value = '';
+  ORDER_FILTERS = {};
+  ORDER_OFFSET = 0;
+  await loadOrders();
+}
+async function changeOrderPage(direction) {
+  const offset = ORDER_OFFSET + direction * ORDERS_PAGE_SIZE;
+  if (offset < 0 || offset >= ORDER_TOTAL) return;
+  ORDER_OFFSET = offset;
+  await loadOrders();
+}
+function orderPager(total, offset, length) {
+  document.getElementById('orderPagination').style.display = total ? 'flex' : 'none';
+  document.getElementById('orderPageInfo').textContent = total ? (offset+1)+'–'+(offset+length)+' из '+total : '';
+  document.getElementById('orderPrevPage').disabled = offset <= 0;
+  document.getElementById('orderNextPage').disabled = offset+length >= total;
+}
+function orderTableDate(value) {
+  if (!value) return '—';
+  const s = String(value);
+  // D1 uses UTC for timestamp strings without an explicit time zone.
+  const iso = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(s) ? s.replace(' ','T') + 'Z' : s;
+  const d = new Date(iso);
+  if (!Number.isFinite(d.getTime())) return s;
+  return new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',dateStyle:'short',timeStyle:'short'}).format(d);
+}
 async function loadOrders() {
   const container = document.getElementById('ordersList');
   const badge = document.getElementById('ordersCount');
+  const status = document.getElementById('ordersSearchStatus');
+  const seq = ++ORDER_SEARCH_SEQ;
+  if (!container) return;
+  showStatus(status,'Загрузка…','info');
+  document.getElementById('orderPrevPage').disabled = true;
+  document.getElementById('orderNextPage').disabled = true;
   try {
-    const res = await adminFetch(BOT_API + '/admin/orders?limit=100');
-    if (!res.ok) { container.innerHTML = '<div style="font-size:7px;color:rgba(255,200,200,0.3);text-align:center;padding:20px">Ошибка загрузки</div>'; return; }
+    const params = new URLSearchParams({limit:String(ORDERS_PAGE_SIZE),offset:String(ORDER_OFFSET)});
+    for (const [k,v] of Object.entries(ORDER_FILTERS)) if (v) params.set(k,v);
+    const res = await adminFetch(BOT_API + '/admin/orders?' + params.toString());
+    if (!res.ok) {
+      const d = await res.json().catch(()=>({}));
+      throw new Error(d.error === 'invalid_date_range' ? 'Проверь диапазон дат' : 'Ошибка загрузки ('+res.status+')');
+    }
     const data = await res.json();
-    LAST_LOADED_ORDERS = data.orders || [];
-    if (!data.orders || !data.orders.length) {
+    if (seq !== ORDER_SEARCH_SEQ) return;
+    const rows = Array.isArray(data.orders) ? data.orders : [];
+    ORDER_TOTAL = Number.isFinite(Number(data.total)) ? Number(data.total) : rows.length;
+    if (ORDER_TOTAL && !rows.length && ORDER_OFFSET) {
+      ORDER_OFFSET = Math.floor((ORDER_TOTAL-1)/ORDERS_PAGE_SIZE)*ORDERS_PAGE_SIZE;
+      return loadOrders();
+    }
+    LAST_LOADED_ORDERS = rows;
+    if (badge) badge.textContent = String(ORDER_TOTAL);
+    orderPager(ORDER_TOTAL, ORDER_OFFSET, rows.length);
+    if (!rows.length) {
       container.innerHTML = '<div style="font-size:7px;color:rgba(255,200,200,0.3);text-align:center;padding:20px">Нет заказов</div>';
-      if (badge) badge.textContent = '0';
+      showStatus(status,'Ничего не найдено','info');
       return;
     }
-    if (badge) badge.textContent = data.orders.length;
-    const statusLabels = { 'new': 'Новый', 'in_progress': 'В работе', 'completed': 'Выполнен', 'cancelled': 'Отменён' };
-    container.innerHTML = data.orders.map(function(o) {
-      var statusClass = 'status-' + (o.status || 'new');
-      var label = statusLabels[o.status] || o.status;
+    container.innerHTML = rows.map(function(o) {
+      var orderId = Number(o.id);
+      if (!Number.isSafeInteger(orderId) || orderId < 1) return '';
+      var statusClass = 'status-' + (Object.hasOwn(ORDER_STATUS_LABELS,o.status) ? o.status : 'new');
+      var label = ORDER_STATUS_LABELS[o.status] || o.status || '—';
       var catLabel = ORDER_CATEGORY_LABELS[o.category] || o.category || '—';
-      return '<div class="work-item" style="cursor:pointer" onclick="openOrderChat(' + o.id + ')">' +
+      var paymentLabel = ORDER_PAYMENT_LABELS[o.payment_method] || o.payment_method || 'Не указано';
+      return '<div class="work-item" style="cursor:pointer" role="button" tabindex="0" onclick="openOrderChat(' + orderId + ')" onkeydown="if(event.key===&quot;Enter&quot;||event.key===&quot; &quot;){event.preventDefault();openOrderChat(' + orderId + ')}">' +
         '<div style="flex:1;min-width:0">' +
-          '<div class="work-type">#' + o.id + ' · ' + escHtml(catLabel) + '</div>' +
-          '<div class="work-file">' + escHtml(o.username || '—') + ' · <span class="' + statusClass + '">' + label + '</span> · ' + (o.created_at || '—') + ' · ' + (o.estimated_price ?? '?') + '₽</div>' +
+          '<div class="work-type">#' + orderId + ' · ' + escHtml(catLabel) + '</div>' +
+          '<div class="work-file">' + escHtml(o.username || '—') + ' · <span class="' + statusClass + '">' + escHtml(label) + '</span> · ' + escHtml(orderTableDate(o.created_at)) + ' · ' + escHtml(o.final_price ?? o.estimated_price ?? '?') + '₽</div>' +
+          '<div class="work-file">Оплата: ' + escHtml(paymentLabel) + '</div>' +
         '</div>' +
         '<span style="color:rgba(255,150,150,0.4);font-size:9px">→</span>' +
       '</div>';
     }).join('');
+    container.scrollTop = 0;
+    showStatus(status,'Найдено заказов: '+ORDER_TOTAL,'ok');
   } catch(e) {
-    container.innerHTML = '<div style="font-size:7px;color:rgba(255,100,100,0.5);text-align:center;padding:20px">Ошибка: ' + e.message + '</div>';
+    if (seq !== ORDER_SEARCH_SEQ) return;
+    LAST_LOADED_ORDERS = [];
+    ORDER_TOTAL = 0;
+    if (badge) badge.textContent = '0';
+    orderPager(0,0,0);
+    container.innerHTML = '<div style="font-size:7px;color:rgba(255,100,100,0.5);text-align:center;padding:20px">Ошибка: ' + escHtml(e.message) + '</div>';
+    showStatus(status,'Ошибка: '+e.message,'err');
   }
 }
 
@@ -4493,7 +4590,7 @@ async function deleteOrderChat() {
   const id=ACTIVE_CHAT_ORDER_ID;
   if (!id||deletingOrder) return;
   deletingOrder=true;
-  const message='Заказ #'+id+' будет безвозвратно удалён с сайта вместе с сообщениями и вложениями. Канал Discord и файлы в нём сохранятся.';
+  const message='Заказ #'+id+' будет безвозвратно удалён с сайта вместе с сообщениями и вложениями. Связанный канал Discord переименуется в «удалён-» с номером заказа; переписка и файлы в нём сохранятся.';
   try {
     const cached=document.getElementById('masterKeyInput')?.value.trim()||sessionStorage.getItem('mezets_admin_master_key')||'';
     let key=await winnerDialog({title:'Удалить заказ #'+id,message,secret:!cached,confirmText:'Удалить',danger:true});
@@ -4506,7 +4603,7 @@ async function deleteOrderChat() {
       key=await winnerDialog({title:'Неверный мастер-ключ',message,secret:true,confirmText:'Удалить',danger:true});if(!key)return;
       res=await adminFetch(BOT_API+'/admin/order/'+id,{master:true,masterKey:key,method:'DELETE'});d=await res.json().catch(()=>({}));
     }
-    if(!res.ok)throw new Error(d.error==='master_key_invalid'?'Неверный мастер-ключ.':d.error==='forbidden'?'Неверный ключ администратора.':d.error||'Ошибка сервера ('+res.status+')');
+    if(!res.ok)throw new Error(d.error==='master_key_invalid'?'Неверный мастер-ключ.':d.error==='forbidden'?'Неверный ключ администратора.':d.error==='delete_channel_rename_failed'?'Discord не подтвердил переименование. Заказ не удалён, проверь право «Управлять каналами» у бота и повтори.':d.error==='archive_order_protected'?'Архивный заказ защищён от удаления.':d.error==='delete_channel_link_invalid'?'Привязка канала не подтверждена. Заказ не удалён.':d.error||'Ошибка сервера ('+res.status+')');
     if(ACTIVE_CHAT_ORDER_ID===id)closeOrderChat();
     await loadOrders();
   }catch(e){await winnerDialog({title:'Не удалось удалить заказ',message:e.message,confirmText:'Понятно'});}
@@ -5446,5 +5543,9 @@ if (localStorage.getItem('mz_admin_key')) { fetchWorks().then(refreshPickers).ca
     document.addEventListener('mouseleave', () => root.classList.remove('cur-on'));
   })();
 </script>
+<script src="analytics.js?v=1.4.1"></script>
+<script src="monitor.js?v=1.4.1"></script>
+<script src="audit.js?v=1.4.1"></script>
+<script src="backup.js?v=1.4.1"></script>
 </body>
 </html>

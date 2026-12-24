@@ -2938,7 +2938,7 @@
 <img src="cow.png" alt="cow" class="flying-cow" id="flyingCow" title="Жми на корову!">
 <audio id="cowSound" src="cow.mp3" preload="auto"></audio>
 
-<script src="common.js"></script>
+<script src="common.js?v=1.4.1"></script>
 
 <script>
 
@@ -3217,19 +3217,8 @@
 
   
 
-  async function checkSiteBan(session, fp) {
-    try {
-      const params = new URLSearchParams();
-      if (session) params.set('session', session);
-      if (fp) params.set('fp', fp);
-      const res  = await fetch(`${API}/check-ban?${params.toString()}`, { mode: 'cors' });
-      const data = await res.json();
-      if (data.banned) enforceBanOverlay(data.reason);
-      else hideLoadingGate();
-    } catch(e) {
-      hideLoadingGate(); // бэкенд недоступен — не блокируем сайт всем подряд
-    }
-  }
+  async function checkSiteBan(session, fp) { await checkSiteBanOnLoad(); }
+
   setTimeout(hideLoadingGate, 6000);
 
   async function loadMyProfile(session) {
@@ -3237,6 +3226,7 @@
     try {
       const res = await fetch(`${API}/api/me?session=${encodeURIComponent(session)}`, { mode: 'cors' });
       const data = await res.json();
+      if(data.error==='banned'){await checkSiteBanOnLoad();return;}
       if (!data.user) return;
       const u = data.user;
       const dateStr = u.login_at ? String(u.login_at).split(' ')[0] : '';
@@ -3373,6 +3363,7 @@
       stopIdleStrip();
 
       if (data.banned) {
+        enforceBanOverlay(data.reason);
         document.getElementById('loggedAs').textContent = 'Доступ заблокирован администратором';
         btn.textContent   = 'Заблокировано';
         btn.style.opacity = '0.4';
