@@ -977,7 +977,7 @@
   window.addEventListener('online', function () { if (shownKind === 'offline') hide(); });
 })();
 </script>
-<link rel="stylesheet" href="admin-theme.css?v=1.4.4">
+<link rel="stylesheet" href="admin-theme.css?v=1.4.5">
 </head>
 <body>
 
@@ -1626,7 +1626,7 @@
         <div id="dbTableWrap" class="db-scroll">
           <div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Выбери таблицу выше</div>
         </div>
-        <div class="chips" id="dbPager" style="margin-top:12px"></div>
+        <div class="chips" id="dbPager" style="margin-top:12px"></div><button id="dbLoadMore" class="btn btn-sm" style="margin-top:8px;width:auto" hidden type="button" onclick="loadDbMore()">Загрузить ещё</button>
       </div>
 
       <div id="dataSearchMount"></div>
@@ -3443,14 +3443,14 @@ let DB_CURRENT_TABLE = '';
 let DB_CURRENT_PK = '';
 let DB_CURRENT_COLUMNS = [];
 let DB_TABLES_INFO = [];
-let DB_ROWS = [];
+let DB_ROWS = [];let DB_SERVER_TOTAL=0;let DB_LOADING_MORE=false;
 let DB_CATEGORY_LABELS = {design:'Дизайн',discord_bot:'Discord-бот',telegram_bot:'Telegram-бот',website:'Сайт',other:'Другое'};
 const DB_ORDER_EDITABLE=new Set(['username','description','category','payment_method','estimated_price','final_price','discount_type','discount_value','discount_reason','status']);
 const DB_ENUMS={status:{new:'Новый',in_progress:'В работе',completed:'Выполнен',cancelled:'Отменён',archived:'Архивирован'},payment_method:{sbp:'СБП / перевод',card:'Карта',steam_gift:'Подарок Steam',steam_topup:'Баланс Steam'},discount_type:{percent:'Процент',fixed:'Фиксированная сумма'},source:{website:'Сайт',discord:'Discord',archive:'Восстановленный архив',sequence:'Служебная запись'},state:{available:'Доступна',used:'Использована',unknown:'Неизвестно'},delivery:{synced:'Синхронизировано',pending:'Ожидает отправки',uncertain:'Не подтверждено',not_linked:'Нет канала',stored:'Сохранено'}};
-const DB_BOOL=new Set(['banned','is_active','from_discord','show_author','is_new','important','identity_metadata_only']);
+const DB_BOOL=new Set(['banned','is_active','from_discord','show_author','is_new','important','identity_metadata_only','admin_override','admin_hidden']);
 const DB_ARCHIVE_EDITABLE=new Set(['discord_id','created_at','closed_at']);
-function dbOptions(table,col,row){if(table==='orders'&&row?.source==='archive'&&col==='payment_method')return {...DB_ENUMS.payment_method,'Переводом':'Перевод (архив)','Провинс':'Валюта MTA','Steam':'Steam','Бесплатно':'Бесплатно','Неизвестно':'Неизвестно'};return col==='category'?DB_CATEGORY_LABELS:DB_BOOL.has(col)?{'0':'Нет','1':'Да'}:DB_ENUMS[col]||null;}
-function dbCanEdit(table,col,row){return table==='orders'&&row?.source!=='sequence'&&(DB_ORDER_EDITABLE.has(col)||(row?.source==='archive'&&DB_ARCHIVE_EDITABLE.has(col)));}
+function dbOptions(table,col,row){if(table==='order_ratings'&&col==='rating')return {'1':'1 ★','2':'2 ★','3':'3 ★','4':'4 ★','5':'5 ★'};if((table==='roulette_history'&&col==='display_discount')||(table==='roulette_discounts'&&col==='discount'))return Object.fromEntries([10,25,42,50,67,75,100].map(n=>[String(n),n+'%']));if(table==='order_ratings'&&col==='order_type')return {'Обычный':'Обычный','Анимированный':'Анимированный','Комбинированный':'Комбинированный','Неизвестно':'Неизвестно'};if(table==='orders'&&row?.source==='archive'&&col==='payment_method')return {...DB_ENUMS.payment_method,'Переводом':'Перевод (архив)','Провинс':'Валюта MTA','Steam':'Steam','Бесплатно':'Бесплатно','Неизвестно':'Неизвестно'};return col==='category'?DB_CATEGORY_LABELS:DB_BOOL.has(col)?{'0':'Нет','1':'Да'}:DB_ENUMS[col]||null;}
+function dbCanEdit(table,col,row){if(table!=='orders')return Array.isArray(row?._editable_fields)&&row._editable_fields.includes(col);return row?.source!=='sequence'&&(DB_ORDER_EDITABLE.has(col)||(row?.source==='archive'&&DB_ARCHIVE_EDITABLE.has(col)));}
 let DB_EDITS = {};
 let DB_VIEW = { q: '', sortCol: '', sortDir: 1, page: 0, size: 50 };
 
@@ -3490,7 +3490,7 @@ const DB_COL_LABELS = {
   discord_channel_id:'ID канала Discord', updated_at:'Обновлено', order_id:'Заказ №', author:'Автор', author_id:'ID автора',
   content:'Текст', from_discord:'Из Discord', discord_message_id:'ID сообщения Discord', message_id:'ID сообщения',
   discord_url:'Ссылка Discord', filename:'Имя файла', comment:'Комментарий', author_label:'Имя заказчика на сайте',
-  identity_metadata_only:'ID для истории, без доступа', source:'Источник', delivery:'Доставка сообщения', login_at:'Последний вход', state:'Состояние скидки', awarded_at:'Выдана', discount_type:'Вид скидки', discount_value:'Величина скидки', discount_reason:'Причина скидки', review_json:'Привязанный отзыв', important:'Важно', title:'Заголовок', text:'Текст',
+  identity_metadata_only:'ID для истории, без доступа', admin_override:'Исправлено админом',admin_hidden:'Скрыто',display_discount:'Отображаемая скидка',revoked_at:'Отозвано',order_type:'Вид заказа',payment:'Оплата',source:'Источник', delivery:'Доставка сообщения', login_at:'Последний вход', state:'Состояние скидки', awarded_at:'Выдана', discount_type:'Вид скидки', discount_value:'Величина скидки', discount_reason:'Причина скидки', review_json:'Привязанный отзыв', important:'Важно', title:'Заголовок', text:'Текст',
 };
 const DB_COL_BY_TABLE = {
   categories:  { name:'Код категории', label:'Название на сайте' },
@@ -3577,7 +3577,7 @@ async function loadDbTable(tableArg) {
   showStatus(status, '', '');
 
   try {
-    const res = await adminFetch(`${BOT_API}/admin/db/${encodeURIComponent(table)}`);
+    const res = await adminFetch(`${BOT_API}/admin/db/${encodeURIComponent(table)}?limit=200&offset=0`);
     if (res.status === 403) throw new Error('Неверный API-ключ');
     if (!res.ok) throw new Error('Не удалось загрузить таблицу');
     const data = await res.json();
@@ -3585,6 +3585,7 @@ async function loadDbTable(tableArg) {
     DB_CURRENT_TABLE   = data.table;
     DB_CURRENT_PK      = data.pk;
     DB_CURRENT_COLUMNS = data.columns;
+    DB_SERVER_TOTAL=Number(data.total)||data.rows.length;
     document.getElementById('dbSearch').value = DB_VIEW.q;
     document.getElementById('dbRowCount').textContent = data.rows.length;
     renderDbTable(data.rows);
@@ -3593,6 +3594,8 @@ async function loadDbTable(tableArg) {
     showStatus(status, 'Ошибка: ' + e.message, 'err');
   }
 }
+
+async function loadDbMore(){if(DB_LOADING_MORE||!DB_CURRENT_TABLE||DB_ROWS.length>=DB_SERVER_TOTAL)return;const table=DB_CURRENT_TABLE;DB_LOADING_MORE=true;const btn=document.getElementById('dbLoadMore');btn.disabled=true;try{const r=await adminFetch(BOT_API+'/admin/db/'+encodeURIComponent(table)+'?limit=200&offset='+DB_ROWS.length);if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();if(table!==DB_CURRENT_TABLE)return;DB_SERVER_TOTAL=Number(d.total)||DB_SERVER_TOTAL;const seen=new Set(DB_ROWS.map(o=>String(o[DB_CURRENT_PK])));for(const row of d.rows||[])if(!seen.has(String(row[DB_CURRENT_PK])))DB_ROWS.push(row);renderDbTable();}catch(e){showStatus(document.getElementById('dbStatus'),'Ошибка: '+e.message,'err');}finally{DB_LOADING_MORE=false;btn.disabled=false;}}
 
 function dbRowText(i) {
   const row = DB_ROWS[i], ed = DB_EDITS[i] || {};
@@ -3625,7 +3628,7 @@ function renderDbTable(rows) {
   const pager = document.getElementById('dbPager');
   toolbar.style.display = 'flex';
   document.getElementById('dbRowCount').textContent = DB_ROWS.length;
-  document.getElementById('dbEditHint').hidden=DB_CURRENT_TABLE!=='orders';
+  const hint=document.getElementById('dbEditHint');hint.hidden=false;hint.textContent=DB_CURRENT_TABLE==='orders'?'Редактируй выделенные поля. Для архивного ID и дат доступно отдельное редактирование; это не выдаёт доступ к заказу.':'Выделенные поля можно редактировать. Защищённые ключи, права доступа, статусы доставки и сведения о бане доступны только для чтения или через отдельные действия. Правки отзывов и сообщений меняют сайт, не исходное сообщение Discord.';const more=document.getElementById('dbLoadMore');more.hidden=DB_ROWS.length>=DB_SERVER_TOTAL;more.textContent='Загрузить ещё ('+DB_ROWS.length+' из '+DB_SERVER_TOTAL+')';
   document.getElementById('dbAddForm').style.display='none';
   const add=document.getElementById('dbAddRowButton');if(add)add.hidden=true;
 
@@ -3680,7 +3683,7 @@ function renderDbTable(rows) {
       : '';
     html += `<td class="db-row-actions">
       ${reviewBtn}
-      ${DB_CURRENT_TABLE==='orders'?`<button class="save-btn" title="Сохранить изменения" onclick="saveDbRow(${i})">💾</button>`:''}
+      ${cols.some(c=>dbCanEdit(DB_CURRENT_TABLE,c,row))?`<button class="save-btn" title="Сохранить изменения" onclick="saveDbRow(${i})">💾</button>`:''}
     </td></tr>`;
   });
   html += '</tbody></table>';
@@ -3722,7 +3725,7 @@ async function saveDbRow(rowIndex, quiet) {
     });
     const d=await res.json().catch(()=>({}));
     if (!res.ok) throw new Error(({master_key_invalid:'Неверный мастер-ключ',field_read_only:'Это поле нельзя менять',invalid_date:'Неверная дата, используй ДД.ММ.ГГГГ или ГГГГ-ММ-ДД',invalid_price:'Неверная цена',invalid_discord_id:'Неверный Discord ID',discord_user_not_verified:'Аккаунт Discord не подтверждён',order_changed_reload:'Запись изменилась, обнови таблицу'})[d.error]||d.error||'Не удалось сохранить');
-    Object.assign(row, ed, {updated_at:d.updated_at,identity_metadata_only:d.identity_metadata_only});
+    Object.assign(row, d.updated||ed);if(d.updated_at!==undefined)row.updated_at=d.updated_at;if(d.identity_metadata_only!==undefined)row.identity_metadata_only=d.identity_metadata_only;
     delete DB_EDITS[rowIndex];
     const tr = document.querySelector(`tr[data-row="${rowIndex}"]`);
     if (tr) tr.classList.remove('dirty');
@@ -4860,7 +4863,7 @@ function refreshPickers() { _pickerRenders.forEach(r => r()); }
 /* выбор заказчика: вписать Discord ID или найти по нику */
 function userPicker(chipsEl, inputEl, infoEl, onPick) {
   let timer = 0, seq = 0;
-  const known = {};
+  const known = Object.create(null);
   function showInfo(id, warn) {
     infoEl.textContent = '';
     infoEl.style.color = warn ? '#ff6b6b' : '';
@@ -4879,7 +4882,7 @@ function userPicker(chipsEl, inputEl, infoEl, onPick) {
     const q = inputEl.value.trim();
     const my = ++seq;
     chipsEl.innerHTML = '';
-    if (/^\d{15,25}$/.test(q)) {
+    if (/^\d{16,22}$/.test(q)) {
       if (known[q]) { showInfo(q); return; }
       infoEl.style.color = ''; infoEl.textContent = 'Ищу в Discord…';
       try {
@@ -4899,17 +4902,19 @@ function userPicker(chipsEl, inputEl, infoEl, onPick) {
       const res = await adminFetch(`${BOT_API}/admin/discord/search?q=${encodeURIComponent(q)}`);
       if (!res.ok || my !== seq) return;
       const data = await res.json();
+      if(my!==seq)return;
       (data.users || []).forEach(u => {
-        known[u.id] = { name: u.username || u.id, avatar: u.avatar || '' };
+        const id=String(u.discord_id||u.id||'');if(!/^\d{16,22}$/.test(id))return;
+        known[id] = { name: u.username || id, avatar: u.avatar || '' };
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'chip';
-        b.textContent = (u.username || '?') + ' · ' + u.id;
+        b.textContent = (u.username || '?') + ' · ' + id;
         b.addEventListener('click', () => {
-          inputEl.value = u.id;
+          inputEl.value = id;
           chipsEl.innerHTML = '';
-          showInfo(u.id);
-          if (onPick) onPick(u.id);
+          showInfo(id);
+          if (onPick) onPick(id);
         });
         chipsEl.appendChild(b);
       });
@@ -4917,7 +4922,7 @@ function userPicker(chipsEl, inputEl, infoEl, onPick) {
   }
   inputEl.addEventListener('input', () => {
     clearTimeout(timer); timer = setTimeout(lookup, 300);
-    if (onPick && /^\d{15,25}$/.test(inputEl.value.trim())) onPick(inputEl.value.trim());
+    if (onPick && /^\d{16,22}$/.test(inputEl.value.trim())) onPick(inputEl.value.trim());
   });
   return {
     setKnown(id, name, avatar) {
@@ -5108,7 +5113,7 @@ async function saveWorkModal() {
   const time = $id('wmTime').value.trim();
   if (!type || !time) { st.textContent = 'Укажи тип и срок'; return; }
   const user = $id('wmUser').value.trim();
-  if (user && !/^\d{15,25}$/.test(user)) { st.textContent = 'Заказчик: нужен Discord ID (только цифры) — выбери из подсказок по нику'; return; }
+  if (user && !/^\d{16,22}$/.test(user)) { st.textContent = 'Заказчик: нужен Discord ID (только цифры) — выбери из подсказок по нику'; return; }
   const btn = $id('wmSave');
   btn.disabled = true; st.textContent = '';
   try {
@@ -5317,27 +5322,15 @@ async function pollProfiles() {
     if (!res.ok) throw new Error(res.status === 403 ? 'Неверный ключ администратора' : 'Сервер ответил ' + res.status);
     const st = await res.json();
     renderProfiles(st);
-    btn.disabled = !!st.running;
-    if (st.running) profilesTimer = setTimeout(pollProfiles, 1500);
+    btn.disabled = !!window.profileRefreshBusy;
+    if(st.running&&!window.profileRefreshBusy)btn.textContent='↻ Продолжить обновление аватарок';
   } catch (e) {
     showStatus($id('profilesStatus'), 'Ошибка: ' + e.message, 'err');
     btn.disabled = false;
   }
 }
 
-async function startProfilesRefresh() {
-  const btn = $id('profilesRefreshBtn');
-  btn.disabled = true;
-  showStatus($id('profilesStatus'), 'Запускаю…', '');
-  try {
-    const res = await adminFetch(`${BOT_API}/admin/profiles/refresh`, { master: true, method: 'POST' });
-    if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err.error === 'master_key_invalid' ? 'Неверный мастер-ключ' : (err.error || ('HTTP ' + res.status))); }
-    pollProfiles();
-  } catch (e) {
-    showStatus($id('profilesStatus'), 'Ошибка: ' + e.message, 'err');
-    btn.disabled = false;
-  }
-}
+async function startProfilesRefresh(){window.profileRefreshBusy=true;try{return await window.startProfilesRefreshAll({statusId:'profilesStatus',buttonId:'profilesRefreshBtn',onFinished:async()=>{await loadUsers();try{await fetchWorks();REVIEWS_LIST=null;}catch{}}});}finally{window.profileRefreshBusy=false;}}
 
 function renderProfiles(st) {
   const line = st.running
@@ -5363,48 +5356,7 @@ function renderProfiles(st) {
   list.forEach(w => missing.appendChild(missingRow(w)));
 }
 
-function missingRow(w) {
-  const row = pEl('div', 'pmiss');
-  const name = pEl('div', 'pmiss-name', w.username || '(без ника)');
-  name.appendChild(pEl('small', '', [w.win_date, w.discount ? '−' + w.discount + '%' : ''].filter(Boolean).join(' · ')));
-  const inp = document.createElement('input');
-  inp.type = 'text'; inp.placeholder = 'Discord ID (или нажми «Найти по нику»)'; inp.autocomplete = 'off';
-  const chips = pEl('div', 'chips');
-  const info = pEl('div', 'wm-user');
-  const find = pEl('button', 'btn btn-sm', 'Найти по нику');
-  find.type = 'button'; find.style.cssText = 'width:auto;margin:0';
-  const bind = pEl('button', 'btn btn-sm', 'Привязать');
-  bind.type = 'button'; bind.style.cssText = 'width:auto;margin:0';
-
-  find.addEventListener('click', async () => {
-    chips.innerHTML = ''; info.textContent = 'Ищу…'; info.style.color = '';
-    try {
-      const res = await adminFetch(`${BOT_API}/admin/discord/search?q=${encodeURIComponent(w.username || '')}`);
-      const data = res.ok ? await res.json() : { users: [] };
-      info.textContent = data.users.length ? '' : 'Не нашёл. Скопируй ID в Discord (ПКМ по пользователю → Копировать ID) и вставь выше.';
-      data.users.forEach(u => {
-        const c = pEl('button', 'chip', (u.username || '?') + ' · ' + u.id);
-        c.type = 'button';
-        c.addEventListener('click', () => { inp.value = u.id; chips.innerHTML = ''; info.textContent = '✓ ' + (u.username || u.id) + ' — нажми «Привязать»'; });
-        chips.appendChild(c);
-      });
-    } catch (e) { info.textContent = 'Ошибка поиска'; }
-  });
-  bind.addEventListener('click', async () => {
-    const id = inp.value.trim();
-    if (!/^\d{15,25}$/.test(id)) { info.style.color = '#ff6b6b'; info.textContent = 'Нужен Discord ID — только цифры'; return; }
-    bind.disabled = true;
-    try {
-      const res = await adminFetch(`${BOT_API}/admin/profiles/assign`, { master: true, method: 'POST', body: { winner_id: w.id, discord_id: id } });
-      if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err.error || ('HTTP ' + res.status)); }
-      const data = await res.json();
-      await pollProfiles();
-      showStatus($id('profilesStatus'), 'Привязано' + (data.username ? ': ' + data.username : '') + (data.profile_found ? '' : ' (профиль в Discord не найден)'), 'ok');
-    } catch (e) { info.style.color = '#ff6b6b'; info.textContent = 'Ошибка: ' + e.message; bind.disabled = false; }
-  });
-  row.append(name, inp, find, bind, chips, info);
-  return row;
-}
+function missingRow(w){const row=pEl('div','pmiss');const name=pEl('div','pmiss-name',w.username||'Без ника');name.appendChild(pEl('small','',[w.win_date,w.discount?w.discount+'%':''].filter(Boolean).join(' · ')));const go=pEl('button','btn btn-sm','Найти ID в БД');go.type='button';go.style.width='auto';go.onclick=()=>{switchTab('db');setTimeout(()=>document.getElementById('dataSearchMount')?.scrollIntoView({behavior:'smooth'}),150);};row.append(name,go);return row;}
 $id('profilesRefreshBtn').addEventListener('click', startProfilesRefresh);
 
 /* ── отзыв, привязанный к работе ── */
@@ -5563,10 +5515,11 @@ if (localStorage.getItem('mz_admin_key')) { fetchWorks().then(refreshPickers).ca
     document.addEventListener('mouseleave', () => root.classList.remove('cur-on'));
   })();
 </script>
-<script src="analytics.js?v=1.4.4"></script>
-<script src="monitor.js?v=1.4.4"></script>
-<script src="audit.js?v=1.4.4"></script>
-<script src="backup.js?v=1.4.4"></script>
-<script src="data-search.js?v=1.4.4"></script>
+<script src="analytics.js?v=1.4.5"></script>
+<script src="monitor.js?v=1.4.5"></script>
+<script src="audit.js?v=1.4.5"></script>
+<script src="backup.js?v=1.4.5"></script>
+<script src="data-search.js?v=1.4.5"></script>
+<script src="profile-refresh-ui.js?v=1.4.5"></script>
 </body>
 </html>

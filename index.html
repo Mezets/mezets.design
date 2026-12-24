@@ -3590,7 +3590,7 @@
       <div class="review-header">
         ${avatar}
         <div class="review-meta">
-          <div class="review-author">${esc(r.author)}</div>
+          <div class="review-author">${esc(r.author)}${r.admin_override ? '<span style="font-size:7px;display:block;color:#ff9b9b;margin-top:5px">уточнено администратором</span>' : ''}</div>
           <div class="review-date">${esc(r.date)}</div>
         </div>
       </div>
