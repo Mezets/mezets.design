@@ -1,0 +1,64 @@
+/* MEZ admin theme: use the existing site font and card language across new sections. */
+#tabsBar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:22px}
+#tabsBar .tab{min-width:0;min-height:36px;font-size:7px;line-height:1.85;letter-spacing:0;padding:9px 5px;overflow-wrap:anywhere}
+#analyticsMount,#monitorMount,#auditMount,#backupMount,#dataSearchMount,
+#analyticsMount *,#monitorMount *,#auditMount *,#backupMount *,#dataSearchMount *{font-family:'Press Start 2P',monospace!important;line-height:1.8;letter-spacing:0}
+#analyticsMount .mz-analytics{font-size:9px;margin:0 auto 28px;color:rgba(255,200,200,.85)}
+#analyticsMount .ma-heading{font-size:15px!important;color:#ff2a2a;line-height:1.7;letter-spacing:1px}
+#analyticsMount .ma-subtitle,#analyticsMount .ma-status,#analyticsMount .ma-detail,#analyticsMount .ma-key,#analyticsMount .ma-note,#analyticsMount .ma-empty{font-size:8px!important;line-height:1.9}
+#analyticsMount .ma-kicker{font-size:7px!important;color:rgba(255,200,200,.45);margin-bottom:10px}
+#analyticsMount .ma-toolbar{margin:18px 0 13px}
+#analyticsMount .ma-controls{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;width:100%}
+#analyticsMount .ma-field{font-size:8px!important;display:flex;gap:8px;margin:0;min-width:142px;color:rgba(255,200,200,.62)}
+#analyticsMount .ma-controls select,#dataSearchMount input,#dataSearchMount select{font-size:8px!important;min-height:42px;padding:10px 12px;margin:0!important;border:1px solid rgba(255,0,0,.24);border-radius:10px;background:rgba(255,255,255,.04);color:rgba(255,200,200,.9);outline:none}
+#analyticsMount .ma-controls button,#dataSearchMount button{font-size:8px!important;min-height:42px;background:transparent;color:#ff3b3b;border:1px solid rgba(255,0,0,.32);border-radius:10px;margin:0!important}
+#analyticsMount .ma-results{display:grid;gap:18px}
+#analyticsMount .ma-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0}
+#analyticsMount .ma-card,#analyticsMount .ma-panel{background:rgba(12,0,0,.82);border:1px solid rgba(255,0,0,.22);border-radius:18px;box-shadow:0 0 40px rgba(255,0,0,.06);padding:20px;min-width:0}
+#analyticsMount .ma-card{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:126px}
+#analyticsMount .ma-card p{margin:0}
+#analyticsMount .ma-label{font-size:9px!important;line-height:1.85;color:rgba(255,200,200,.65);font-weight:normal}
+#analyticsMount .ma-value{font-size:clamp(16px,2.1vw,22px)!important;letter-spacing:-.4px;line-height:1.6;color:#ffdddd;font-weight:normal}
+#analyticsMount .ma-panel h3{font-size:10px!important;line-height:1.85;margin:0 0 16px;color:#ff2a2a;font-weight:normal}
+#analyticsMount .ma-panels{gap:16px;margin:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+#analyticsMount .ma-chart-empty{padding:18px 12px;margin:12px 0 0;border-radius:10px;background:rgba(255,0,0,.035);border:1px dashed rgba(255,0,0,.18);text-align:center}
+#analyticsMount .ma-key{margin-top:14px;gap:16px}
+#analyticsMount .ma-x,#analyticsMount .ma-col-total{font-size:7px!important;line-height:1.5}
+#analyticsMount .ma-rank-row,#analyticsMount .ma-table,#analyticsMount .ma-table th,#analyticsMount .ma-table td,#analyticsMount details{font-size:8px!important;line-height:1.85}
+#analyticsMount .ma-table th,#analyticsMount .ma-table td{padding:11px 8px}
+#analyticsMount .ma-note{margin:0;padding:16px 18px;background:rgba(12,0,0,.82);border-color:rgba(255,0,0,.22)}
+#monitorMount .card,#auditMount .card,#backupMount .card,#dataSearchMount .card{padding:28px 24px;margin:0 0 20px;line-height:1.85}
+#monitorMount h2,#monitorMount h3,#backupMount h2,#backupMount .card-title,#auditMount .card-title,#dataSearchMount .card-title{font-size:10px!important;color:#ff2a2a!important;line-height:1.85;margin:0 0 20px!important;font-weight:normal}
+#monitorMount .card div,#monitorMount .card p,#backupMount .card p,#backupMount .card li,#auditMount .mz-audit-note,#auditMount .mz-audit-status,#auditMount .mz-audit-field,#auditMount .mz-audit-table td,#auditMount .mz-audit-table th,#dataSearchMount .card p,#dataSearchMount .card td,#dataSearchMount .card th,#dataSearchMount .card span{font-size:8px!important;line-height:1.9}
+#monitorMount .card strong,#backupMount .card strong,#dataSearchMount .card strong{font-size:9px!important;line-height:1.9}
+#auditMount .mz-audit-field input,#auditMount .mz-audit-field select{font-size:8px!important;min-height:40px}
+#auditMount .mz-audit-controls button,#auditMount .mz-audit-pager button{font-size:8px!important;min-height:40px}
+#dataSearchMount .card>p{margin:0 0 16px!important;color:rgba(255,200,200,.58)!important}
+#dataSearchMount .mz-data-search-form{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important;margin-bottom:14px}
+#dataSearchMount .mz-data-search-form label{margin:0;font-size:8px;line-height:1.8}
+#dataSearchMount .mz-data-search-form button{width:100%!important;align-self:end}
+#dataSearchMount .mz-data-search-status{padding:10px 0;margin:6px 0!important}
+#dataSearchMount .mz-data-search-pager{margin:16px 0 0;font-size:8px!important}
+#dataSearchMount .card table th,#dataSearchMount .card table td{padding:12px 9px!important}
+@media(max-width:900px){#tabsBar{grid-template-columns:repeat(3,minmax(0,1fr))}#analyticsMount .ma-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#analyticsMount .ma-panels{grid-template-columns:1fr}#dataSearchMount .mz-data-search-form{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:480px){#tabsBar .tab{font-size:6px}#analyticsMount .ma-results{gap:14px}#analyticsMount .ma-grid{gap:9px}#analyticsMount .ma-card,#analyticsMount .ma-panel{padding:13px;border-radius:13px}#analyticsMount .ma-value{font-size:15px!important}#analyticsMount .ma-field{min-width:0;width:calc(50% - 6px)}#analyticsMount .ma-controls button{width:calc(50% - 6px);align-self:flex-end}#monitorMount .card,#auditMount .card,#backupMount .card,#dataSearchMount .card{padding:18px 13px}#dataSearchMount .mz-data-search-form{grid-template-columns:1fr!important}}
+/* Stable shared shell; no tab-dependent narrowing or navigation jump. */
+.wrap.wrap-wide{max-width:1180px!important;width:100%;transition:none}
+#auditMount .mz-audit-controls{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:12px!important;align-items:end;margin:18px 0!important}
+#auditMount .mz-audit-field input,#auditMount .mz-audit-field select{height:42px;width:100%;padding:10px 12px!important;margin:0!important;border:1px solid rgba(255,0,0,.24);border-radius:10px;background:rgba(255,255,255,.04);color:rgba(255,200,200,.9);color-scheme:dark;box-sizing:border-box;line-height:1.8!important}
+#auditMount input[type=date]::-webkit-calendar-picker-indicator{opacity:.65;cursor:pointer}
+#auditMount .mz-audit-field{min-width:0!important;gap:7px!important;margin:0!important}
+#auditMount .mz-audit-note{margin:8px 0!important;font-size:8px!important;line-height:1.9}
+#auditMount .mz-audit-status{min-height:17px;margin:6px 0!important}
+#auditMount .mz-audit-pager{margin:16px 0 0!important;font-size:8px!important}
+#backupMount .card{max-width:none!important}
+#backupMount .card p{margin:8px 0!important;font-size:9px!important;line-height:1.9}
+#backupMount .card details{font-size:8px!important;line-height:2;background:rgba(255,0,0,.025);border:1px solid rgba(255,0,0,.16)!important;border-radius:12px;padding:14px!important;margin-top:18px!important}
+#backupMount .card details summary{font-size:8px!important;color:#ff8f8f;cursor:pointer}
+#backupMount .card details li{font-size:8px!important;margin:9px 0;line-height:2}
+#backupMount .mz-backup-warning{color:#ff8585!important;border:1px solid rgba(255,0,0,.19);border-radius:9px;padding:12px;line-height:1.9}
+#monitorMount .mz-monitor-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
+#monitorMount .mz-monitor-metric{background:rgba(12,0,0,.82)!important;border:1px solid rgba(255,0,0,.22)!important;border-radius:14px!important;padding:16px!important;min-height:110px}
+#monitorMount .card .mz-monitor-value{font-size:13px!important;line-height:1.7!important}
+@media(max-width:900px){#auditMount .mz-audit-controls{grid-template-columns:repeat(2,minmax(0,1fr))}#monitorMount .mz-monitor-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:480px){#auditMount .mz-audit-controls{grid-template-columns:1fr}#monitorMount .mz-monitor-grid{grid-template-columns:1fr!important}}

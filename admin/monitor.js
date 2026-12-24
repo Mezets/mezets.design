@@ -25,21 +25,21 @@
  function mountMonitor(container){
   if(!container)throw Error('monitor container required');
   container.replaceChildren();let refreshing=false,restarting=false,rev=0,latest={};
-  const shell=make('section',null,'display:grid;gap:14px;min-width:0;color:#ead5d5');
+  const shell=make('section',null,'display:grid;gap:20px;min-width:0;color:#ead5d5');shell.className='card';
   const header=make('div',null,'display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap');
-  const intro=make('div');intro.append(make('h2','Мониторинг бота','margin:0 0 5px;color:#ff6666;font-size:17px'),make('div','Discord Gateway • Cloudflare Worker • D1','font-size:11px;color:#b29b9b;line-height:1.6'));
+  const intro=make('div');intro.append(make('h2','🤖 МОНИТОРИНГ БОТА','margin:0 0 5px;color:#ff6666;font-size:17px'),make('div','Discord Gateway • Cloudflare Worker • D1','font-size:11px;color:#b29b9b;line-height:1.6'));
   const controls=make('div',null,'display:flex;align-items:center;gap:8px;flex-wrap:wrap');
   const refresh=make('button','⟳ Обновить');refresh.className='btn btn-sm';refresh.type='button';refresh.style.cssText='width:auto;min-width:100px';
   const restart=make('button','↻ Перезапустить бота');restart.className='btn btn-sm';restart.type='button';restart.style.cssText='width:auto;border-color:#b74a4a;background:rgba(125,20,20,.36)';restart.disabled=true;
   controls.append(refresh,restart);header.append(intro,controls);shell.append(header);
   const activity=make('div','Загрузка состояния…','font-size:11px;line-height:1.5;color:#bca2a2;min-height:16px');activity.setAttribute('role','status');activity.setAttribute('aria-live','polite');shell.append(activity);
-  const cards=make('div',null,'display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px');shell.append(cards);
+  const cards=make('div',null,'display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px');cards.className='mz-monitor-grid';shell.append(cards);
   const versions=make('div',null,'padding:12px;border:1px solid rgba(255,60,60,.2);border-radius:11px;line-height:1.6;font-size:11px;background:rgba(100,0,0,.10)');shell.append(versions);
   const events=make('div',null,'border:1px solid rgba(255,60,60,.2);border-radius:12px;padding:12px;line-height:1.6;font-size:11px');shell.append(events);
   shell.append(make('p','Статус проверяется по запросу, без постоянного опроса. Количество участников онлайн — приблизительная последняя сводка Discord (если она доступна).','font-size:10px;color:#ac9292;margin:0;line-height:1.5'));container.append(shell);
   const signal=(txt,error=false)=>{activity.textContent=txt;activity.style.color=error?'#ff8b8b':'#bca2a2';};
   function buttonState(){refresh.disabled=refreshing||restarting;restart.disabled=refreshing||restarting||!latest.gateway?.enabled||latest.gateway?.configured===false;}
-  const card=(title,value,color,details)=>{const item=make('div',null,'padding:12px;border:1px solid rgba(255,60,60,.23);border-radius:12px;background:linear-gradient(145deg,rgba(80,0,0,.28),rgba(17,0,0,.4));min-width:0');item.append(make('div',title,'font-size:10px;color:#bba3a3'),make('div',value,'font-size:16px;margin:6px 0;color:'+color+';overflow-wrap:anywhere;font-weight:bold'),make('div',details,'font-size:10px;line-height:1.5;color:#ab9595;overflow-wrap:anywhere'));cards.append(item);};
+  const card=(title,value,color,details)=>{const item=make('div',null,'padding:12px;border:1px solid rgba(255,60,60,.23);border-radius:12px;background:linear-gradient(145deg,rgba(80,0,0,.28),rgba(17,0,0,.4));min-width:0');item.className='mz-monitor-metric';const number=make('div',value,'font-size:16px;margin:8px 0;color:'+color+';overflow-wrap:anywhere');number.className='mz-monitor-value';item.append(make('div',title,'font-size:10px;color:#bba3a3'),number,make('div',details,'font-size:10px;line-height:1.5;color:#ab9595;overflow-wrap:anywhere'));cards.append(item);};
   function render(){
    const {health,gateway:g,stats,errors}=latest;const state=gatewayState(g);cards.replaceChildren();
    card('DISCORD BOT',state.label,state.color,state.detail);

@@ -3,10 +3,10 @@ function mountBackup(container) {
   if (!container) return;
   container.replaceChildren();
   const el=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!=null)x.textContent=text;return x;};
-  const card=el('section','section');
-  card.style.cssText='max-width:760px;margin:12px auto;padding:18px;border:1px solid rgba(255,60,60,.25);border-radius:16px;background:rgba(48,8,8,.35);line-height:1.55';
-  const heading=el('h2','', 'Резервная копия базы');heading.style.cssText='font-size:20px;margin:0 0 12px;color:#ff6565';
-  const intro=el('p','','Скачайте приватную SQL-копию заказов, клиентов, отзывов, скидок и других данных MEZ. Это ручное резервное копирование; на сервере сам файл не хранится.');
+  const card=el('section','card');
+  card.style.cssText='line-height:1.8';
+  const heading=el('div','card-title','💾 РЕЗЕРВНАЯ КОПИЯ БАЗЫ');
+  const intro=el('p','','Скачай приватную SQL-копию заказов, отзывов, скидок и других данных. Файл формируется вручную и хранится только у тебя.');
   const latest=el('p','', 'Последняя сформированная копия: неизвестно');latest.style.cssText='font-weight:bold;font-size:15px;margin:18px 0 0;color:#ffdfdf';
   const small=el('p','','Дата означает, что сервер подготовил файл, но не подтверждает, что он сохранён на вашем устройстве.');small.style.cssText='opacity:.75;font-size:12px;margin:6px 0 16px';
   const row=el('div','');row.style.cssText='display:flex;flex-wrap:wrap;gap:12px;margin:18px 0';
@@ -14,8 +14,8 @@ function mountBackup(container) {
   const download=el('button','btn btn-sm','Скачать SQL');download.type='button';download.style.cssText='width:auto;background:#731113;color:white;border:1px solid #ff5555';
   row.append(reload,download);
   const status=el('p','','');status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.style.cssText='min-height:1.5em;margin:8px 0;color:#ffd2d2;overflow-wrap:anywhere';
-  const details=el('div','');details.style.cssText='border-top:1px solid rgba(255,60,60,.25);padding-top:16px;margin-top:12px;font-size:13px;color:#dbaaaa';
-  const title=el('strong','','Важно:');const points=el('ul','');points.style.cssText='padding-left:20px;line-height:1.7';
+  const details=el('details','');details.style.cssText='border-top:1px solid rgba(255,60,60,.25);padding-top:16px;margin-top:12px;font-size:13px;color:#dbaaaa';
+  const title=el('summary','','Что входит в копию и как её хранить');const points=el('ul','');points.style.cssText='padding-left:20px;line-height:1.7';
   [
     'Файл может содержать персональные данные и ссылки на вложения. Храните его приватно, не загружайте на публичный GitHub.',
     'Временные сессии, OAuth, ограничители запросов, секреты Cloudflare и сами файлы Discord не включены. После восстановления пользователи войдут заново.',
@@ -23,7 +23,7 @@ function mountBackup(container) {
     'SQL предназначен для проверки в новой пустой локальной SQLite. Автоматического восстановления или удаления данных здесь нет. Для полного снимка воспользуйтесь экспортом D1 в Cloudflare; такой экспорт может содержать чувствительные служебные данные.'
   ].forEach(x=>points.appendChild(el('li','',x)));
   details.append(title,points);
-  card.append(heading,intro,latest,small,row,status,details);container.appendChild(card);
+  const warning=el('p','','🔒 SQL содержит приватные данные. Не публикуй его на GitHub.');warning.className='mz-backup-warning';card.append(heading,intro,latest,small,row,status,warning,details);container.appendChild(card);
   let busy=false;
   const setBusy=b=>{busy=b;reload.disabled=b;download.disabled=b;};
   const say=(message,error=false)=>{status.textContent=message;status.style.color=error?'#ff8080':'#bdf9c1';};

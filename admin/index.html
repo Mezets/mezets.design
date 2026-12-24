@@ -977,6 +977,7 @@
   window.addEventListener('online', function () { if (shownKind === 'offline') hide(); });
 })();
 </script>
+<link rel="stylesheet" href="admin-theme.css?v=1.4.2-style2">
 </head>
 <body>
 
@@ -1862,7 +1863,7 @@ function switchTab(tab) {
   tabButtons.forEach((t,i) => t.classList.toggle('active', order[i]===tab));
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
-  document.querySelector('.wrap').classList.toggle('wrap-wide', ['analytics','users','orders','db','manage','monitor','audit','backup'].includes(tab));
+  document.querySelector('.wrap').classList.add('wrap-wide');
   if (tab === 'manage') loadWorks();
   if (tab === 'upload') { fetchWorks().then(refreshPickers).catch(() => {}); }
   if (tab === 'users' && localStorage.getItem('mz_admin_key')) { pollProfiles(); }
@@ -5558,10 +5559,10 @@ if (localStorage.getItem('mz_admin_key')) { fetchWorks().then(refreshPickers).ca
     document.addEventListener('mouseleave', () => root.classList.remove('cur-on'));
   })();
 </script>
-<script src="analytics.js?v=1.4.2"></script>
-<script src="monitor.js?v=1.4.2"></script>
-<script src="audit.js?v=1.4.2"></script>
-<script src="backup.js?v=1.4.2"></script>
-<script src="data-search.js?v=1.4.2"></script>
+<script src="analytics.js?v=1.4.2-style2"></script>
+<script src="monitor.js?v=1.4.2-style2"></script>
+<script src="audit.js?v=1.4.2-style2"></script>
+<script src="backup.js?v=1.4.2-style2"></script>
+<script src="data-search.js?v=1.4.2-style2"></script>
 </body>
 </html>
