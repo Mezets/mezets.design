@@ -977,7 +977,7 @@
   window.addEventListener('online', function () { if (shownKind === 'offline') hide(); });
 })();
 </script>
-<link rel="stylesheet" href="admin-theme.css?v=1.4.3">
+<link rel="stylesheet" href="admin-theme.css?v=1.4.4">
 </head>
 <body>
 
@@ -1621,6 +1621,7 @@
           <input type="text" id="dbSearch" placeholder="🔍 Поиск по таблице (ник, ID, текст…)" autocomplete="off">
           <button class="btn btn-sm" id="dbSaveAll" type="button" style="display:none;width:auto;margin:0">💾 Сохранить все изменённые</button>
         </div>
+        <p id="dbEditHint" hidden style="font-size:7px;line-height:2;color:#d9a8a8;margin:10px 0">Ник, статус, категория, оплата, описание и цены редактируются прямо в таблице. В архиве также можно менять Discord ID и даты. После изменения нажми «Сохранить все изменённые» или кнопку сохранения строки. ID архива не выдаёт доступ к заказу.</p>
         <div class="db-info" id="dbInfo"></div>
         <div id="dbTableWrap" class="db-scroll">
           <div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Выбери таблицу выше</div>
@@ -3444,11 +3445,12 @@ let DB_CURRENT_COLUMNS = [];
 let DB_TABLES_INFO = [];
 let DB_ROWS = [];
 let DB_CATEGORY_LABELS = {design:'Дизайн',discord_bot:'Discord-бот',telegram_bot:'Telegram-бот',website:'Сайт',other:'Другое'};
-const DB_ORDER_EDITABLE=new Set(['description','category','payment_method','estimated_price','final_price','discount_type','discount_value','discount_reason','status']);
+const DB_ORDER_EDITABLE=new Set(['username','description','category','payment_method','estimated_price','final_price','discount_type','discount_value','discount_reason','status']);
 const DB_ENUMS={status:{new:'Новый',in_progress:'В работе',completed:'Выполнен',cancelled:'Отменён',archived:'Архивирован'},payment_method:{sbp:'СБП / перевод',card:'Карта',steam_gift:'Подарок Steam',steam_topup:'Баланс Steam'},discount_type:{percent:'Процент',fixed:'Фиксированная сумма'},source:{website:'Сайт',discord:'Discord',archive:'Восстановленный архив',sequence:'Служебная запись'},state:{available:'Доступна',used:'Использована',unknown:'Неизвестно'},delivery:{synced:'Синхронизировано',pending:'Ожидает отправки',uncertain:'Не подтверждено',not_linked:'Нет канала',stored:'Сохранено'}};
 const DB_BOOL=new Set(['banned','is_active','from_discord','show_author','is_new','important','identity_metadata_only']);
-function dbOptions(table,col){return col==='category'?DB_CATEGORY_LABELS:DB_BOOL.has(col)?{'0':'Нет','1':'Да'}:DB_ENUMS[col]||null;}
-function dbCanEdit(table,col){return table==='orders'&&DB_ORDER_EDITABLE.has(col);}
+const DB_ARCHIVE_EDITABLE=new Set(['discord_id','created_at','closed_at']);
+function dbOptions(table,col,row){if(table==='orders'&&row?.source==='archive'&&col==='payment_method')return {...DB_ENUMS.payment_method,'Переводом':'Перевод (архив)','Провинс':'Валюта MTA','Steam':'Steam','Бесплатно':'Бесплатно','Неизвестно':'Неизвестно'};return col==='category'?DB_CATEGORY_LABELS:DB_BOOL.has(col)?{'0':'Нет','1':'Да'}:DB_ENUMS[col]||null;}
+function dbCanEdit(table,col,row){return table==='orders'&&row?.source!=='sequence'&&(DB_ORDER_EDITABLE.has(col)||(row?.source==='archive'&&DB_ARCHIVE_EDITABLE.has(col)));}
 let DB_EDITS = {};
 let DB_VIEW = { q: '', sortCol: '', sortDir: 1, page: 0, size: 50 };
 
@@ -3482,7 +3484,7 @@ const DB_COL_LABELS = {
   ban_reason:'Причина бана', banned_at:'Когда забанен', reason:'Причина', added_at:'Когда добавлен', visits:'Визитов',
   name:'Код', label:'Название', emoji:'Эмодзи', base_price:'Базовая цена', is_active:'Включена',
   img:'Файл работы', type:'Тип заказа', time:'Срок', group_key:'Группа', position:'Порядок', show_author:'Показывать заказчика',
-  is_new:'Бейдж «НОВОЕ»', new_until:'«НОВОЕ» до', created_at:'Создано', code:'Старый код (архив)', category:'Категория',
+  is_new:'Бейдж «НОВОЕ»', new_until:'«НОВОЕ» до', created_at:'Создано', closed_at:'Дата выполнения', code:'Старый код (архив)', category:'Категория',
   used:'Использован', used_by:'Кем использован', used_order_id:'В заказе №', used_at:'Когда использован',
   description:'Описание', status:'Статус', estimated_price:'Оценочная цена', final_price:'Итоговая цена',
   discord_channel_id:'ID канала Discord', updated_at:'Обновлено', order_id:'Заказ №', author:'Автор', author_id:'ID автора',
@@ -3623,6 +3625,7 @@ function renderDbTable(rows) {
   const pager = document.getElementById('dbPager');
   toolbar.style.display = 'flex';
   document.getElementById('dbRowCount').textContent = DB_ROWS.length;
+  document.getElementById('dbEditHint').hidden=DB_CURRENT_TABLE!=='orders';
   document.getElementById('dbAddForm').style.display='none';
   const add=document.getElementById('dbAddRowButton');if(add)add.hidden=true;
 
@@ -3667,8 +3670,8 @@ function renderDbTable(rows) {
       const cls = [isPk ? 'pk-field' : '', dbFieldClass(c)].filter(Boolean).join(' ');
       const isEmptyMsgId = (c === 'message_id' && DB_CURRENT_TABLE === 'order_ratings' && !val);
       const ph = isEmptyMsgId ? 'В Discord: режим разработчика → ПКМ на сообщении → Copy Message ID' : '';
-      const editable=!isPk&&dbCanEdit(DB_CURRENT_TABLE,c)&&!(row.source==='archive'&&c==='status');
-      const opts=dbOptions(DB_CURRENT_TABLE,c);
+      const editable=!isPk&&dbCanEdit(DB_CURRENT_TABLE,c,row);
+      const opts=dbOptions(DB_CURRENT_TABLE,c,row);
       if(opts){const choices={'':'—',...opts};if(val&&!Object.hasOwn(choices,String(val)))choices[val]=String(val);html+=`<td><select class="${cls}" data-col="${escHtml(c)}" title="${escHtml(dbColLabel(DB_CURRENT_TABLE,c))}" ${editable?'':'disabled'} style="min-width:110px;margin:0;padding:7px">${Object.entries(choices).map(([v,label])=>`<option value="${escHtml(v)}" ${String(val)===v?'selected':''}>${escHtml(label)}</option>`).join('')}</select></td>`;}
       else html += `<td><input class="${cls}" data-col="${escHtml(c)}" value="${escHtml(val)}" placeholder="${escHtml(ph)}" title="${escHtml(dbColLabel(DB_CURRENT_TABLE, c))}" ${editable?'':'readonly'}></td>`;
     });
@@ -3709,18 +3712,17 @@ function updateDbDirty() {
 
 async function saveDbRow(rowIndex, quiet) {
   const status = document.getElementById('dbStatus');
-  const masterKey = getMasterKey();
-  if (!masterKey) { showStatus(status, 'Введи мастер-ключ (не сохраняется)', 'err'); return false; }
   const row = DB_ROWS[rowIndex], ed = DB_EDITS[rowIndex];
   if (!ed || !Object.keys(ed).length) { if (!quiet) showStatus(status, 'В этой строке нет изменений', 'err'); return true; }
+  const masterKey=getMasterKey(); if(!masterKey){showStatus(status,'Нужен мастер-ключ','err');return false;}
   const pkValue = String(row[DB_CURRENT_PK]);
   try {
     const res = await adminFetch(`${BOT_API}/admin/db/${encodeURIComponent(DB_CURRENT_TABLE)}/update`, {
       master: true, method: 'POST', body: { pk_value: pkValue, fields: Object.assign({}, ed) }
     });
-    if (res.status === 403) throw new Error('Неверный мастер-ключ');
-    if (!res.ok) { const d = await res.json().catch(()=>({})); throw new Error(d.error || 'Не удалось сохранить'); }
-    Object.assign(row, ed);
+    const d=await res.json().catch(()=>({}));
+    if (!res.ok) throw new Error(({master_key_invalid:'Неверный мастер-ключ',field_read_only:'Это поле нельзя менять',invalid_date:'Неверная дата, используй ДД.ММ.ГГГГ или ГГГГ-ММ-ДД',invalid_price:'Неверная цена',invalid_discord_id:'Неверный Discord ID',discord_user_not_verified:'Аккаунт Discord не подтверждён',order_changed_reload:'Запись изменилась, обнови таблицу'})[d.error]||d.error||'Не удалось сохранить');
+    Object.assign(row, ed, {updated_at:d.updated_at,identity_metadata_only:d.identity_metadata_only});
     delete DB_EDITS[rowIndex];
     const tr = document.querySelector(`tr[data-row="${rowIndex}"]`);
     if (tr) tr.classList.remove('dirty');
@@ -3790,10 +3792,11 @@ document.getElementById('dbTableWrap').addEventListener('click', (e) => {
 });
 document.getElementById('dbTableWrap').addEventListener('input', (e) => {
   const inp = e.target;
-  if (!inp.dataset || !inp.dataset.col || inp.disabled || inp.readOnly || !dbCanEdit(DB_CURRENT_TABLE,inp.dataset.col)) return;
+  if (!inp.dataset || !inp.dataset.col || inp.disabled || inp.readOnly) return;
   const tr = inp.closest('tr');
   const i = Number(tr.dataset.row);
   const col = inp.dataset.col;
+  if(!dbCanEdit(DB_CURRENT_TABLE,col,DB_ROWS[i]))return;
   const orig = dbInputValue(DB_CURRENT_TABLE, col, DB_ROWS[i][col]);
   const ed = DB_EDITS[i] || (DB_EDITS[i] = {});
   if (inp.value === orig) delete ed[col]; else ed[col] = inp.value;
@@ -5560,10 +5563,10 @@ if (localStorage.getItem('mz_admin_key')) { fetchWorks().then(refreshPickers).ca
     document.addEventListener('mouseleave', () => root.classList.remove('cur-on'));
   })();
 </script>
-<script src="analytics.js?v=1.4.3"></script>
-<script src="monitor.js?v=1.4.3"></script>
-<script src="audit.js?v=1.4.3"></script>
-<script src="backup.js?v=1.4.3"></script>
-<script src="data-search.js?v=1.4.3"></script>
+<script src="analytics.js?v=1.4.4"></script>
+<script src="monitor.js?v=1.4.4"></script>
+<script src="audit.js?v=1.4.4"></script>
+<script src="backup.js?v=1.4.4"></script>
+<script src="data-search.js?v=1.4.4"></script>
 </body>
 </html>
