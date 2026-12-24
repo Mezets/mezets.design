@@ -1678,11 +1678,11 @@ function getAdminKey() {
   return key;
 }
 
-function adminFetch(url, { master = false, method = 'GET', body = null } = {}) {
+function adminFetch(url, { master = false, masterKey = null, method = 'GET', body = null } = {}) {
   const key = getAdminKey();
   if (!key) return Promise.reject(new Error('Admin key required'));
   const headers = { 'X-Admin-Key': key };
-  if (master) headers['X-Master-Key'] = getMasterKey();
+  if (master) headers['X-Master-Key'] = masterKey ?? getMasterKey();
   const opts = { headers, method };
   if (body !== null) {
     headers['Content-Type'] = 'application/json';
@@ -2326,7 +2326,7 @@ async function savePaymentMethods() {
   }
 }
 
-function winnerDialog({title,message,select=false,value,confirmText='Подтвердить',danger=false}){
+function winnerDialog({title,message,select=false,secret=false,value,confirmText='Подтвердить',danger=false}){
  return new Promise(resolve=>{
   const previous=document.activeElement;
   const overlay=document.createElement('div');overlay.style.cssText='position:fixed;inset:0;display:grid;place-items:center;z-index:99999;background:rgba(0,0,0,0.78);backdrop-filter:blur(8px);padding:16px';
@@ -2335,13 +2335,14 @@ function winnerDialog({title,message,select=false,value,confirmText='Подтв�
   const info=document.createElement('p');info.textContent=message;info.style.cssText='margin:0 0 16px;color:#dfbaba';
   panel.append(h,info);let input;
   if(select){input=document.createElement('select');input.style.cssText='width:100%;margin-bottom:20px;padding:12px;border:1px solid #883333;background:#1a0505;color:#fff;border-radius:10px;font-size:14px';input.setAttribute('aria-label','Процент скидки');const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Выберите скидку';input.append(placeholder);for(const n of [10,25,42,50,67,75,100]){const op=document.createElement('option');op.value=String(n);op.textContent=n+'%';input.append(op);}input.value=[10,25,42,50,67,75,100].includes(Number(value))?String(value):'';panel.append(input);}
+  if(secret){input=document.createElement('input');input.type='password';input.autocomplete='off';input.placeholder='Мастер-ключ';input.setAttribute('aria-label','Мастер-ключ');input.style.cssText='width:100%;margin-bottom:20px;padding:12px;border:1px solid #883333;background:#1a0505;color:#fff;border-radius:10px;font-size:14px;box-sizing:border-box';panel.append(input);}
   const row=document.createElement('div');row.style.cssText='display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap';
   const cancel=document.createElement('button');cancel.className='btn btn-sm';cancel.textContent='Отмена';cancel.style.cssText='width:auto;color:#ddd;padding:10px 16px';
   const ok=document.createElement('button');ok.className='btn btn-sm';ok.textContent=confirmText;ok.style.cssText='width:auto;padding:10px 16px;border-color:#ff3333;background:'+(danger?'#650c0c':'#3e0c0c')+';color:#fff';
-  if(select){ok.disabled=!input.value;input.addEventListener('change',()=>ok.disabled=!input.value);}
+  if(select||secret){ok.disabled=!input.value;input.addEventListener(secret?'input':'change',()=>ok.disabled=!input.value.trim());}
   const finish=v=>{document.removeEventListener('keydown',key);overlay.remove();previous?.focus();resolve(v)};
   const key=e=>{if(e.key==='Escape'){e.preventDefault();finish(null);}if(e.key==='Tab'){const focusable=[...(input?[input]:[]),cancel,ok].filter(x=>!x.disabled);if(e.shiftKey&&document.activeElement===focusable[0]){e.preventDefault();focusable.at(-1)?.focus();}else if(!e.shiftKey&&document.activeElement===focusable.at(-1)){e.preventDefault();focusable[0]?.focus();}}};
-  cancel.onclick=()=>finish(null);ok.onclick=()=>finish(select?Number(input.value):true);overlay.onclick=e=>{if(e.target===overlay)finish(null);};
+  cancel.onclick=()=>finish(null);ok.onclick=()=>finish(select?Number(input.value):secret?input.value.trim():true);overlay.onclick=e=>{if(e.target===overlay)finish(null);};
   row.append(cancel,ok);panel.append(row);overlay.append(panel);document.body.append(overlay);document.addEventListener('keydown',key);(input||cancel).focus();
  });
 }
@@ -4487,17 +4488,29 @@ function closeOrderChat() {
   if (CHAT_POLL_TIMER) { clearInterval(CHAT_POLL_TIMER); CHAT_POLL_TIMER = null; }
 }
 
+let deletingOrder=false;
 async function deleteOrderChat() {
-  if (!ACTIVE_CHAT_ORDER_ID) return;
-  if (!confirm('Удалить заказ #' + ACTIVE_CHAT_ORDER_ID + ' безвозвратно?\nБудут удалены все сообщения и вложения. Действие необратимо.')) return;
+  const id=ACTIVE_CHAT_ORDER_ID;
+  if (!id||deletingOrder) return;
+  deletingOrder=true;
+  const message='Заказ #'+id+' будет безвозвратно удалён с сайта вместе с сообщениями и вложениями. Канал Discord и файлы в нём сохранятся.';
   try {
-    var res = await adminFetch(BOT_API + '/admin/order/' + ACTIVE_CHAT_ORDER_ID, { method: 'DELETE' });
-    if (!res.ok) throw new Error('Сервер отклонил удаление (' + res.status + ')');
-    closeOrderChat();
+    const cached=document.getElementById('masterKeyInput')?.value.trim()||sessionStorage.getItem('mezets_admin_master_key')||'';
+    let key=await winnerDialog({title:'Удалить заказ #'+id,message,secret:!cached,confirmText:'Удалить',danger:true});
+    if(!key)return;
+    if(cached)key=cached;
+    let res=await adminFetch(BOT_API+'/admin/order/'+id,{master:true,masterKey:key,method:'DELETE'});
+    let d=await res.json().catch(()=>({}));
+    if(res.status===403&&d.error==='master_key_invalid'){
+      sessionStorage.removeItem('mezets_admin_master_key');const inp=document.getElementById('masterKeyInput');if(inp)inp.value='';
+      key=await winnerDialog({title:'Неверный мастер-ключ',message,secret:true,confirmText:'Удалить',danger:true});if(!key)return;
+      res=await adminFetch(BOT_API+'/admin/order/'+id,{master:true,masterKey:key,method:'DELETE'});d=await res.json().catch(()=>({}));
+    }
+    if(!res.ok)throw new Error(d.error==='master_key_invalid'?'Неверный мастер-ключ.':d.error==='forbidden'?'Неверный ключ администратора.':d.error||'Ошибка сервера ('+res.status+')');
+    if(ACTIVE_CHAT_ORDER_ID===id)closeOrderChat();
     await loadOrders();
-  } catch(e) {
-    alert('Не удалось удалить заказ: ' + e.message);
-  }
+  }catch(e){await winnerDialog({title:'Не удалось удалить заказ',message:e.message,confirmText:'Понятно'});}
+  finally{deletingOrder=false;}
 }
 
 async function setNextOrderNumber() {
