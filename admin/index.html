@@ -1301,7 +1301,7 @@
       </div>
 
       <div class="card">
-        <div class="card-title">📋 ВСЕ ЗАКАЗЫ <span class="badge" id="ordersCount">0</span></div>
+        <div class="card-title">📋 ЗАКАЗЫ С САЙТА <span class="badge" id="ordersCount">0</span></div>
         <div style="display:flex;gap:8px;margin-bottom:14px">
           <input type="text" id="orderSearchInput" placeholder="Ник, Discord ID или IP" style="flex:1;font-size:7px">
           <button class="btn btn-sm" onclick="searchOrders()" style="width:auto">Найти</button>
@@ -1492,25 +1492,10 @@
       </div>
 
       <div class="card">
-        <div class="card-title">🏷️ ПРОМОКОДЫ <span class="badge" id="promoCodesCount">—</span></div>
-        <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap">
-          <input type="text" id="promoCodeInput" placeholder="Код (например MEZETS10)" style="flex:2;font-size:7px;min-width:120px">
-          <input type="number" id="promoDiscountInput" placeholder="% скидки" min="1" max="100" style="width:100px;flex-shrink:0;font-size:7px">
-        </div>
-        <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap">
-          <select id="promoCategoryInput" style="flex:1;font-size:7px;min-width:120px">
-            <option value="">Любая категория</option>
-            <option value="design">Дизайн</option>
-            <option value="discord_bot">Discord бот</option>
-            <option value="telegram_bot">Telegram бот</option>
-            <option value="website">Сайт</option>
-            <option value="other">Другое</option>
-          </select>
-          <input type="text" id="promoDiscordIdInput" placeholder="Discord ID (необязательно)" style="flex:1;font-size:7px;min-width:120px">
-        </div>
-        <button class="btn btn-sm" onclick="createPromoCode()" style="margin-bottom:14px;border-color:rgba(0,200,0,0.35);color:#55ff55">➕ Создать промокод</button>
-        <div class="works-list" id="promoCodesList"><div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Загрузка...</div></div>
-        <div class="status" id="promoCodesStatus"></div>
+        <div class="card-title">🏷️ СКИДКИ РУЛЕТКИ <span class="badge" id="promoCodesCount">—</span></div>
+        <div class="work-file">Скидка автоматически применяется к следующему заказу. Ручную скидку можно выдать в карточке конкретного заказа.</div>
+        <button class="btn btn-sm" onclick="loadPromoCodes()">↻ Обновить</button>
+        <div class="works-list" id="promoCodesList"></div>
       </div>
 
     </div>
@@ -2384,73 +2369,25 @@ async function resendWinner(id) {
 const categoryLabelsMap = { 'design': 'Дизайн', 'discord_bot': 'Discord бот', 'telegram_bot': 'Telegram бот', 'website': 'Сайт', 'other': 'Другое' };
 
 async function loadPromoCodes() {
-  const container = document.getElementById('promoCodesList');
-  const badge = document.getElementById('promoCodesCount');
-  container.innerHTML = '<div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Загрузка...</div>';
+  const box=document.getElementById('promoCodesList');
+  if(!box)return;
+  box.textContent='Загрузка…';
   try {
-    const res = await adminFetch(BOT_API + '/admin/promo-codes');
-    if (!res.ok) throw new Error('Сервер отклонил запрос (' + res.status + ')');
-    const data = await res.json();
-    const codes = data.codes || [];
-    if (badge) badge.textContent = codes.length;
-    if (!codes.length) {
-      container.innerHTML = '<div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Промокодов пока нет</div>';
-      return;
+    const r=await adminFetch(BOT_API+'/admin/discounts');
+    if(!r.ok)throw Error('HTTP '+r.status);
+    const d=await r.json(),rows=d.discounts||[];
+    document.getElementById('promoCodesCount').textContent=rows.length;
+    box.textContent='';
+    if(!rows.length){box.textContent='Пока нет скидок';return;}
+    for(const x of rows){
+      const el=document.createElement('div');el.className='work-item';
+      const inner=document.createElement('div');inner.style.flex='1';
+      const title=document.createElement('div');title.className='work-type';title.textContent=(x.username||x.discord_id)+' · −'+x.discount+'%';
+      const line=document.createElement('div');line.className='work-file';line.textContent=({available:'Доступна',used:'Использована',unknown:'Требует проверки'}[x.state]||x.state)+(x.used_order_id?' · заказ #'+x.used_order_id:'')+' · '+(x.awarded_at||'');
+      inner.append(title,line);el.append(inner);box.append(el);
     }
-    container.innerHTML = codes.map(function(p) {
-      var catLabel = p.category ? (categoryLabelsMap[p.category] || p.category) : 'Любая категория';
-      var usedLabel = p.used ? '<span style="color:rgba(255,120,120,0.7)">использован</span>' : '<span style="color:rgba(120,255,120,0.7)">активен</span>';
-      return '<div class="work-item">' +
-        '<div style="flex:1;min-width:0">' +
-          '<div class="work-type">' + escHtml(p.code) + ' · <span style="color:#ff8888">-' + p.discount + '%</span></div>' +
-          '<div class="work-file">' + catLabel + ' · ' + usedLabel + (p.discord_id ? ' · для ' + escHtml(p.discord_id) : '') + '</div>' +
-        '</div>' +
-        '<div class="work-del" title="Удалить промокод" onclick="deletePromoCode(' + p.id + ')">✕</div>' +
-      '</div>';
-    }).join('');
-  } catch(e) {
-    container.innerHTML = '<div style="font-size:7px;color:rgba(255,100,100,0.7);line-height:2">Ошибка: ' + e.message + '</div>';
-  }
+  } catch(e){box.textContent='Ошибка: '+e.message;}
 }
-
-async function createPromoCode() {
-  const status = document.getElementById('promoCodesStatus');
-  const code = document.getElementById('promoCodeInput').value.trim();
-  const discount = parseInt(document.getElementById('promoDiscountInput').value, 10);
-  const category = document.getElementById('promoCategoryInput').value || null;
-  const discordId = document.getElementById('promoDiscordIdInput').value.trim() || null;
-  if (!code || !discount || discount < 1 || discount > 100) {
-    showStatus(status, 'Укажите код и корректный % скидки (1-100)', 'err');
-    return;
-  }
-  showStatus(status, 'Создаю...', 'info');
-  try {
-    const res = await adminFetch(BOT_API + '/admin/promo-codes', {
-      method: 'POST', body: { code: code, discount: discount, category: category, discord_id: discordId },
-    });
-    if (!res.ok) { const err = await res.json().catch(function(){return {};}); throw new Error(err.error || 'Сервер отклонил (' + res.status + ')'); }
-    showStatus(status, 'Промокод создан!', 'ok');
-    document.getElementById('promoCodeInput').value = '';
-    document.getElementById('promoDiscountInput').value = '';
-    document.getElementById('promoDiscordIdInput').value = '';
-    await loadPromoCodes();
-  } catch(e) {
-    showStatus(status, 'Ошибка: ' + e.message, 'err');
-  }
-}
-
-async function deletePromoCode(id) {
-  if (!confirm('Удалить промокод?')) return;
-  try {
-    const res = await adminFetch(BOT_API + '/admin/promo-codes/' + id, { method: 'DELETE' });
-    if (!res.ok) throw new Error('Сервер отклонил (' + res.status + ')');
-    await loadPromoCodes();
-  } catch(e) {
-    alert('Не удалось удалить: ' + e.message);
-  }
-}
-
-
 
 let rulesData = []; // [{title, text, important}, ...]
 
@@ -3081,7 +3018,7 @@ function showAuthDetail(discordId) {
     <div class="detail-row"><b>IP:</b> ${escHtml(u.ip || '—')}</div>
     <div class="detail-row"><b>Местоположение:</b> ${escHtml(locationLine)}</div>
     <div class="detail-row"><b>Устройство:</b> ${escHtml([u.browser, u.os].filter(Boolean).join(' · ') || '—')}</div>
-    <div class="detail-row"><b>Fingerprint:</b> ${escHtml(fpFull)}</div>
+    <div class="detail-row"><b>Fingerprint (хеш):</b> ${escHtml(fpFull)}</div>
     <div class="detail-row"><b>Первый вход:</b> ${escHtml(u.first_seen || '—')}</div>
     <div class="detail-row"><b>Последний вход:</b> ${escHtml(u.last_seen || '—')}</div>
     ${reasonLine}
@@ -3112,7 +3049,7 @@ function showGuestDetail(id) {
     </div>
     <div class="detail-row"><b>IP:</b> ${escHtml(u.ip || '—')}</div>
     <div class="detail-row"><b>Устройство:</b> ${escHtml(u.device || '—')}</div>
-    <div class="detail-row"><b>Fingerprint:</b> ${escHtml(u.fingerprint || '—')}</div>
+    <div class="detail-row"><b>Fingerprint (хеш):</b> ${escHtml(u.fingerprint || '—')}</div>
     <div class="detail-row"><b>Визитов:</b> ${escHtml(String(u.visits ?? 1))}</div>
     <div class="detail-row"><b>Первый визит:</b> ${escHtml(u.first_seen || '—')}</div>
     <div class="detail-row"><b>Последний визит:</b> ${escHtml(u.last_seen || '—')}</div>
@@ -3447,7 +3384,7 @@ const DB_COL_LABELS = {
   ban_reason:'Причина бана', banned_at:'Когда забанен', reason:'Причина', added_at:'Когда добавлен', visits:'Визитов',
   name:'Код', label:'Название', emoji:'Эмодзи', base_price:'Базовая цена', is_active:'Включена',
   img:'Файл работы', type:'Тип заказа', time:'Срок', group_key:'Группа', position:'Порядок', show_author:'Показывать заказчика',
-  is_new:'Бейдж «НОВОЕ»', new_until:'«НОВОЕ» до', created_at:'Создано', code:'Промокод', category:'Категория',
+  is_new:'Бейдж «НОВОЕ»', new_until:'«НОВОЕ» до', created_at:'Создано', code:'Старый код (архив)', category:'Категория',
   used:'Использован', used_by:'Кем использован', used_order_id:'В заказе №', used_at:'Когда использован',
   description:'Описание', status:'Статус', estimated_price:'Оценочная цена', final_price:'Итоговая цена',
   discord_channel_id:'ID канала Discord', updated_at:'Обновлено', order_id:'Заказ №', author:'Автор', author_id:'ID автора',
@@ -3881,7 +3818,7 @@ async function searchOrders() {
         return '<div class="work-item">' +
           '<div style="flex:1;min-width:0">' +
             '<div class="work-type">Заказ #' + o.id + ' · ' + (o.category || '—') + '</div>' +
-            '<div class="work-file">' + (o.status || '—') + ' · ' + (o.created_at || '—') + ' · ' + (o.estimated_price || '?') + '₽</div>' +
+            '<div class="work-file">' + (o.status || '—') + ' · ' + (o.created_at || '—') + ' · ' + (o.estimated_price ?? '?') + '₽</div>' +
           '</div>' +
           '<a class="btn btn-sm" href="/mezets.design/order/?id=' + o.id + '" target="_blank" style="width:auto;border-color:rgba(88,101,242,0.4);color:#8ea1ff">Чат</a>' +
         '</div>';
@@ -3919,7 +3856,7 @@ async function loadOrders() {
       return '<div class="work-item" style="cursor:pointer" onclick="openOrderChat(' + o.id + ')">' +
         '<div style="flex:1;min-width:0">' +
           '<div class="work-type">#' + o.id + ' · ' + escHtml(catLabel) + '</div>' +
-          '<div class="work-file">' + escHtml(o.username || '—') + ' · <span class="' + statusClass + '">' + label + '</span> · ' + (o.created_at || '—') + ' · ' + (o.estimated_price || '?') + '₽</div>' +
+          '<div class="work-file">' + escHtml(o.username || '—') + ' · <span class="' + statusClass + '">' + label + '</span> · ' + (o.created_at || '—') + ' · ' + (o.estimated_price ?? '?') + '₽</div>' +
         '</div>' +
         '<span style="color:rgba(255,150,150,0.4);font-size:9px">→</span>' +
       '</div>';

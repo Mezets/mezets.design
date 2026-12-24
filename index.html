@@ -2752,13 +2752,8 @@
         </div>
 
         <div class="order-field order-bottom-promo">
-          <div class="order-label">Промокод (необязательно)</div>
-          <div id="orderMyPromoBanner" style="display:none;margin-bottom:8px"></div>
-          <div style="display:flex;gap:6px">
-            <input type="text" class="order-input" id="orderPromoInput" placeholder="Есть промокод?" style="flex:1;padding:10px 12px;font-size:8px" oninput="document.getElementById('orderPromoStatus').textContent=''">
-            <button type="button" class="btn btn-sm" onclick="checkOrderPromo()" style="width:auto;flex-shrink:0;font-size:8px;padding:10px 14px">Применить</button>
-          </div>
-          <div id="orderPromoStatus" style="font-size:6px;line-height:1.6;margin-top:2px"></div>
+          <div class="order-label">Скидка на заказ</div>
+          <div id="orderMyPromoBanner" class="order-my-promo-banner order-my-promo-banner-empty">Войдите через Discord, чтобы проверить доступную скидку</div>
         </div>
 
         <div class="order-bottom-total">
@@ -2771,7 +2766,7 @@
           </div>
           <div class="order-bottom-submit-group">
             <div style="font-size:6px;color:rgba(255,200,200,0.35);text-align:center;margin:8px 0;">
-              <span id="orderNotLogged">Войди через Discord, чтобы оформить заказ</span>
+              <span id="orderNotLogged">Войди через Discord, чтобы оформить заказ. Для безопасности сохраняются IP, примерная локация, браузер и хеш устройства.</span>
             </div>
             <div class="order-status" id="orderStatus" style="margin-bottom:8px"></div>
             <button class="order-submit" id="orderSubmit" onclick="submitOrder()">
@@ -2898,8 +2893,8 @@
 
     <div class="roulette-result">
       <div class="result-pct" id="resultPct"></div>
-      <div class="result-code" id="resultCode" onclick="copyCode()"></div>
-      <div class="copied-msg" id="copiedMsg">скопировано!</div>
+      <div class="result-code" id="resultCode" style="cursor:default"></div>
+      <div class="copied-msg" id="copiedMsg" hidden></div>
     </div>
 
     <div id="loginBlock">
@@ -3134,7 +3129,7 @@
     const params = new URLSearchParams(window.location.search);
     return params.get('test_key');
   }
-  const TEST_KEY = getTestKeyFromUrl();
+  const TEST_KEY = null;
 
   function getSessionFromUrl() {
     const params = new URLSearchParams(window.location.hash.slice(1));
@@ -3209,12 +3204,12 @@
 
   async function registerDevice() {
     const session = currentSession();
-    const fp = await getBrowserFingerprint();
+    const fp = session ? await getBrowserFingerprint() : '';
     if (session) {
       fetch(`${API}/register-device?session=${encodeURIComponent(session)}&fp=${encodeURIComponent(fp)}`, { mode: 'cors' }).catch(()=>{});
       loadMyProfile(session);
     }
-    fetch(`${API}/track-visit?fp=${encodeURIComponent(fp)}&session=${encodeURIComponent(session || '')}`, { mode: 'cors' }).catch(()=>{});
+
     checkSiteBan(session, fp);
     setInterval(() => checkSiteBan(currentSession(), fp), 60000);
   }
@@ -3244,7 +3239,7 @@
       const data = await res.json();
       if (!data.user) return;
       const u = data.user;
-      const dateStr = u.login_at ? u.login_at.split(' ')[0].split('-').reverse().join('.') : '';
+      const dateStr = u.login_at ? String(u.login_at).split(' ')[0] : '';
       if (topEl) {
         topEl.innerHTML = `
           ${u.avatar ? `<img src="${esc(u.avatar)}" alt="">` : ''}
@@ -3393,14 +3388,11 @@
         btn.style.opacity = '0.4';
         btn.style.cursor  = 'not-allowed';
         btn.onclick       = null;
-        if (data.discount && data.code) {
-          lastCode = data.code;
-          const vis = VISUAL[data.discount];
-          const pctText = vis ? vis.pct : data.discount + '%';
-          document.getElementById('resultPct').innerHTML =
-            `Скидка ${pctText}!<br><span style="font-size:10px;color:rgba(255,200,200,0.7)">${RESULT_PHRASE[data.discount] || ''}</span>`;
+        if (Number(data.discount) > 0) {
+          const pct = Number(data.discount);
+          document.getElementById('resultPct').textContent='Скидка '+pct+'%';
           document.getElementById('resultPct').classList.add('show');
-          document.getElementById('resultCode').textContent = data.code;
+          document.getElementById('resultCode').textContent=data.available?'На следующий заказ, применится автоматически':data.discount_status==='used'?'Уже использована':'Исторический выигрыш; уточните у администратора';
           document.getElementById('resultCode').classList.add('show');
         }
       } else {
@@ -3462,7 +3454,8 @@
     stripEl.classList.remove('idle-scroll');
   }
 
-  function runAnimation(winnerDiscount, code) {
+  function runAnimation(winnerDiscount) {
+    if (!VISUAL[winnerDiscount]) { spinning=false; return; }
     buildStrip(winnerDiscount);
     const wrapW   = stripEl.parentElement.offsetWidth;
     const targetX = WIN_IDX * ITEM_W + ITEM_W / 2 - wrapW / 2;
@@ -3483,14 +3476,15 @@
           document.getElementById('stopSound').currentTime = 0;
           document.getElementById('stopSound').play().catch(() => {});
         }
-        lastCode = code;
-        localStorage.setItem('mezets_spin_result', JSON.stringify({ discount: winnerDiscount, code }));
+        localStorage.setItem('mezets_spin_result', JSON.stringify({ discount: winnerDiscount }));
         document.getElementById('resultPct').innerHTML =
           `Скидка ${VISUAL[winnerDiscount].pct}!<br><span style="font-size:10px;color:rgba(255,200,200,0.7)">${RESULT_PHRASE[winnerDiscount]}</span>`;
         document.getElementById('resultPct').classList.add('show');
-        document.getElementById('resultCode').textContent = code;
+        document.getElementById('resultCode').textContent = 'Скидка сохранена! Применится автоматически к следующему заказу';
         document.getElementById('resultCode').classList.add('show');
         burstParticles();
+        loadMyRoulettePromo(currentSession());
+        loadWinners();
         spinning = false;
         const btn = document.getElementById('spinBtn');
         if (TEST_KEY) {
@@ -3509,7 +3503,7 @@
   }
 
   let spinning = false;
-  let lastCode = null;
+  
 
   function burstParticles() {
     const COUNT  = 48;
@@ -3534,68 +3528,25 @@
 
   async function spin() {
     if (spinning) return;
-    spinning = true;
-    const snd = document.getElementById('spinSound');
-    snd.pause(); snd.currentTime = 0; snd.play();
-
-    let url;
-    if (TEST_KEY) {
-      url = `${API}/spin?test_key=${encodeURIComponent(TEST_KEY)}`;
-    } else {
-      const session = currentSession();
-      if (!session) { checkCanSpin(); return; }
-      url = `${API}/spin?session=${encodeURIComponent(session)}`;
-    }
-
-    const btn = document.getElementById('spinBtn');
-    btn.textContent   = '...';
-    btn.style.opacity = '0.5';
+    const session=currentSession(); if(!session){checkCanSpin();return;}
+    spinning=true;
+    const btn=document.getElementById('spinBtn');
+    btn.disabled=true;btn.textContent='Крутим…';btn.style.opacity='0.5';
+    const snd=document.getElementById('spinSound');
+    if(snd){snd.currentTime=0;snd.play().catch(()=>{});}
     document.getElementById('resultPct').classList.remove('show');
     document.getElementById('resultCode').classList.remove('show');
-    document.getElementById('copiedMsg').classList.remove('show');
-
-    try {
-      const res  = await fetch(url, { mode: 'cors' });
-      const data = await res.json();
-      if (data.error === 'already_spun' && !TEST_KEY) {
-        spinning = false;
-        btn.textContent   = 'Уже крутил';
-        btn.style.opacity = '0.4';
-        btn.style.cursor  = 'not-allowed';
-        document.getElementById('resultPct').textContent = 'Вы уже крутили!';
-        document.getElementById('resultPct').classList.add('show');
-        return;
-      }
-      if (data.error === 'banned') {
-        spinning = false;
-        btn.textContent   = 'Заблокировано';
-        btn.style.opacity = '0.4';
-        btn.style.cursor  = 'not-allowed';
-        document.getElementById('resultPct').textContent = 'Доступ заблокирован администратором';
-        document.getElementById('resultPct').classList.add('show');
-        return;
-      }
-      if (data.error === 'not_logged_in') {
-        spinning = false;
-        localStorage.removeItem('mezets_session');
-        checkCanSpin();
-        return;
-      }
-      runAnimation(data.discount, data.code);
-    } catch(e) {
-      spinning = false;
-      btn.textContent   = 'Ошибка, попробуй ещё';
-      btn.style.opacity = '1';
-    }
-  }
-
-  function copyCode() {
-    if (!lastCode) return;
-    navigator.clipboard.writeText(lastCode).then(() => {
-      const msg = document.getElementById('copiedMsg');
-      msg.classList.add('show');
-      setTimeout(() => msg.classList.remove('show'), 1500);
-    });
+    try{
+      const res=await fetch(API+'/spin',{method:'POST',headers:{'X-Session-Token':session}});
+      const data=await res.json();
+      if(data.error==='already_spun'){spinning=false;snd?.pause();await checkCanSpin();return;}
+      if(data.error==='not_logged_in'){spinning=false;snd?.pause();localStorage.removeItem('mezets_session');await checkCanSpin();return;}
+      if(data.error==='banned'){spinning=false;snd?.pause();await checkCanSpin();return;}
+      const pct=Number(data.discount);
+      if(!res.ok||!VISUAL[pct])throw Error(data.error||'invalid_reward');
+      runAnimation(pct);
+    }catch(e){spinning=false;snd?.pause();btn.textContent='Ошибка, попробуй ещё';btn.style.opacity='1';console.warn('MEZ roulette:',e.message);}
+    finally{btn.disabled=false;}
   }
 
   function openRoulette() {
@@ -3968,7 +3919,7 @@
   }
 
   let appliedPromoDiscount = 0;
-  let appliedPromoCode = '';
+
 
   function updateOrderTotal() {
     var row = document.getElementById('orderTotalRow');
@@ -3997,7 +3948,7 @@
     var totalBeforePromo = total;
     if (appliedPromoDiscount > 0) {
       total = Math.round(total * (1 - appliedPromoDiscount / 100));
-      lines.push({ name: 'Промокод ' + appliedPromoCode + ' (-' + appliedPromoDiscount + '%)', price: total - totalBeforePromo });
+      lines.push({ name: 'Скидка рулетки (-' + appliedPromoDiscount + '%)', price: total - totalBeforePromo });
     }
 
     out.textContent = total.toLocaleString('ru-RU') + ' ₽';
@@ -4017,55 +3968,20 @@
   }
 
   async function loadMyRoulettePromo(session) {
-    var banner = document.getElementById('orderMyPromoBanner');
+    const banner = document.getElementById('orderMyPromoBanner');
+    appliedPromoDiscount=0;
     if (!banner) return;
-    banner.style.display = 'none';
+    banner.style.display='flex';
+    if (!session) {banner.textContent='Войдите через Discord, чтобы проверить скидку';updateOrderTotal();return;}
+    banner.textContent='Проверяем скидку…';
     try {
-      var r = await fetch(`${API}/api/promo/my-roulette?session=${encodeURIComponent(session)}`);
-      var d = await r.json();
-      if (!d.has_promo) {
-        banner.innerHTML = 'У вас нет активных промокодов';
-        banner.className = 'order-my-promo-banner order-my-promo-banner-empty';
-        banner.style.display = 'flex';
-        return;
-      }
-      banner.innerHTML = 'У вас есть активный промокод: скидка ' + d.discount + '% ' +
-        '<button type="button" onclick="applyMyRoulettePromo(' + JSON.stringify(d.code) + ')">Применить</button>';
-      banner.className = 'order-my-promo-banner';
-      banner.style.display = 'flex';
-    } catch(e) {}
-  }
-
-  function applyMyRoulettePromo(code) {
-    document.getElementById('orderPromoInput').value = code;
-    checkOrderPromo();
-  }
-
-  async function checkOrderPromo() {
-    var input = document.getElementById('orderPromoInput');
-    var status = document.getElementById('orderPromoStatus');
-    var code = input.value.trim();
-    if (!code) return;
-    var session; try { session = localStorage.getItem('mezets_session') || ''; } catch(e) { session = ''; }
-    var catName = '';
-    status.textContent = 'Проверяю...';
-    status.style.color = 'rgba(255,200,200,0.5)';
-    try {
-      var r = await fetch(`${API}/api/promo/check?code=${encodeURIComponent(code)}&category=${encodeURIComponent(catName)}&session=${encodeURIComponent(session)}`);
-      var d = await r.json();
-      if (!r.ok || !d.valid) {
-        appliedPromoDiscount = 0; appliedPromoCode = '';
-        status.textContent = 'Промокод недействителен или уже использован';
-        status.style.color = 'rgba(255,120,120,0.8)';
-      } else {
-        appliedPromoDiscount = d.discount; appliedPromoCode = code;
-        status.textContent = 'Скидка ' + d.discount + '% применена!';
-        status.style.color = 'rgba(120,255,120,0.8)';
-      }
-    } catch(e) {
-      status.textContent = 'Не удалось проверить промокод';
-      status.style.color = 'rgba(255,120,120,0.8)';
-    }
+      const r=await fetch(API+'/api/discount/my',{headers:{'X-Session-Token':session}});
+      if(!r.ok)throw Error('discount_unavailable');
+      const d=await r.json();
+      appliedPromoDiscount=d.available?Number(d.discount)||0:0;
+      banner.className='order-my-promo-banner'+(appliedPromoDiscount?'':' order-my-promo-banner-empty');
+      banner.textContent=appliedPromoDiscount?'Скидка '+appliedPromoDiscount+'% будет автоматически применена к этому заказу':d.status==='used'?'Скидка уже использована':d.status==='unknown'?'Исторический выигрыш: уточните скидку у администратора':'Активной скидки нет';
+    } catch {banner.textContent='Не удалось проверить скидку. Она всё равно применяется сервером при наличии.';}
     updateOrderTotal();
   }
 
@@ -4126,7 +4042,7 @@
     }
 
     if (!session) {
-      window.location.href = API + '/discord-login-url';
+      window.location.href = API + '/auth/start';
       return;
     }
 
@@ -4148,11 +4064,12 @@
       const res = await fetch(API + '/api/order?session=' + encodeURIComponent(session), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ category: category, description: finalDesc, payment_method: payment_method, items: items, promo_code: appliedPromoCode || null }),
+        body: JSON.stringify({ category: category, description: finalDesc, payment_method: payment_method, items: items }),
       });
       const data = await res.json();
       if (data.status === 'ok') {
         const oid = data.order.id;
+        loadMyRoulettePromo(currentSession());
         status.innerHTML = 'Заказ #' + oid + ' создан! Перейти в <a href="/mezets.design/order/?id=' + oid + '" style="color:#ff5555">чат</a>';
         status.className = 'order-status ok';
         document.getElementById('orderDesc').value = '';

@@ -118,7 +118,7 @@ function hideLoadingGate() {
 
 async function checkSiteBanOnLoad() {
   const session = localStorage.getItem('mezets_session') || '';
-  const fp = await getBrowserFingerprintForBan();
+  const fp = session ? await getBrowserFingerprintForBan() : "";
   try {
     const params = new URLSearchParams();
     if (session) params.set('session', session);
