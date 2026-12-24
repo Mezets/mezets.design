@@ -3695,10 +3695,10 @@
       clearTimeout(timer);
       hideVpnBanner();
       const orders = extractNumber(d.total_orders);
-      const online = typeof d.online === 'number' ? d.online : extractNumber(d.online);
+      const online = typeof d.online === 'number' && Number.isFinite(d.online) ? d.online : null;
       const rating = Math.round(extractRating(d.average_rating) * 10) / 10;
       if (firstLoad || prevOrders !== orders) { animateCount(document.getElementById('orders'), orders, firstLoad ? 1400 : 600); prevOrders = orders; }
-      if (firstLoad || prevOnline !== online) { animateCount(document.getElementById('online'), online, firstLoad ? 1000 : 500); prevOnline = online; }
+      if (online === null) {document.getElementById('online').textContent='—';prevOnline=null;} else if (firstLoad || prevOnline !== online) { animateCount(document.getElementById('online'), online, firstLoad ? 1000 : 500); prevOnline = online; }
       if (firstLoad || prevRating !== rating) { animateStars(rating); prevRating = rating; }
       document.getElementById('period').textContent = safe(d.period);
       firstLoad = false;

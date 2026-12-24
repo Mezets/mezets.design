@@ -2384,7 +2384,17 @@ async function loadPromoCodes() {
       const inner=document.createElement('div');inner.style.flex='1';
       const title=document.createElement('div');title.className='work-type';title.textContent=(x.username||x.discord_id)+' · −'+x.discount+'%';
       const line=document.createElement('div');line.className='work-file';line.textContent=({available:'Доступна',used:'Использована',unknown:'Требует проверки'}[x.state]||x.state)+(x.used_order_id?' · заказ #'+x.used_order_id:'')+' · '+(x.awarded_at||'');
-      inner.append(title,line);el.append(inner);box.append(el);
+      inner.append(title,line);
+      const ack=document.createElement('div');ack.className='work-file';ack.textContent='Discord: '+({sent:'отправлено',pending:'в очереди',sending:'отправляется',failed:'ошибка',uncertain:'не подтверждено'}[x.announcement_status]||'нет записи')+(x.announcement_error?' · '+x.announcement_error:'');
+      inner.append(ack);
+      if(x.announcement_status!=='sent'&&x.announcement_status!=='sending'){
+        const button=document.createElement('button');button.className='btn btn-sm';button.textContent='Отправить в Discord';
+        button.addEventListener('click',async()=>{if(!confirm('Убедись, что в канале рулетки ещё нет объявления об этом выигрыше. Отправить?'))return;
+          button.disabled=true;
+          try{const r=await adminFetch(BOT_API+'/admin/roulette/announce',{method:'POST',master:true,body:{discord_id:x.discord_id,confirm_missing:true}});const d=await r.json();if(!r.ok)throw Error(d.error||'Ошибка');alert(d.announcement?.status==='sent'?'Отправлено':('Статус: '+d.announcement?.status+' · '+(d.announcement?.last_error||'')));await loadPromoCodes();}catch(e){alert(e.message);}finally{button.disabled=false;}
+        });inner.append(button);
+      }
+      el.append(inner);box.append(el);
     }
   } catch(e){box.textContent='Ошибка: '+e.message;}
 }
