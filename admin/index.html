@@ -1494,7 +1494,7 @@
       <div class="card">
         <div class="card-title">🏷️ СКИДКИ РУЛЕТКИ <span class="badge" id="promoCodesCount">—</span></div>
         <div class="work-file">Скидка автоматически применяется к следующему заказу. Ручную скидку можно выдать в карточке конкретного заказа.</div>
-        <button class="btn btn-sm" onclick="loadPromoCodes()">↻ Обновить</button>
+        <button class="btn btn-sm" onclick="loadPromoCodes()">↻ Обновить</button><div style="display:flex;gap:8px;margin:12px 0"><input type="text" id="resetWinnerId" placeholder="Discord ID для сброса" style="flex:1"><button class="btn btn-sm" onclick="resetWinner(document.getElementById('resetWinnerId').value.trim(),'')">Сбросить вращение</button></div>
         <div class="works-list" id="promoCodesList"></div>
       </div>
 
@@ -2326,24 +2326,44 @@ async function savePaymentMethods() {
   }
 }
 
+function winnerDialog({title,message,select=false,value,confirmText='Подтвердить',danger=false}){
+ return new Promise(resolve=>{
+  const previous=document.activeElement;
+  const overlay=document.createElement('div');overlay.style.cssText='position:fixed;inset:0;display:grid;place-items:center;z-index:99999;background:rgba(0,0,0,0.78);backdrop-filter:blur(8px);padding:16px';
+  const panel=document.createElement('section');panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label',title);panel.style.cssText='width:min(440px,100%);box-sizing:border-box;padding:24px;border:1px solid rgba(255,60,60,.55);border-radius:18px;background:linear-gradient(145deg,#220606,#100505);box-shadow:0 0 42px rgba(255,30,30,.19);color:#fff;font-size:12px;line-height:1.55';
+  const h=document.createElement('h2');h.textContent=title;h.style.cssText='font-size:15px;color:#ff5555;margin:0 0 14px';
+  const info=document.createElement('p');info.textContent=message;info.style.cssText='margin:0 0 16px;color:#dfbaba';
+  panel.append(h,info);let input;
+  if(select){input=document.createElement('select');input.style.cssText='width:100%;margin-bottom:20px;padding:12px;border:1px solid #883333;background:#1a0505;color:#fff;border-radius:10px;font-size:14px';input.setAttribute('aria-label','Процент скидки');const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Выберите скидку';input.append(placeholder);for(const n of [10,25,42,50,67,75,100]){const op=document.createElement('option');op.value=String(n);op.textContent=n+'%';input.append(op);}input.value=[10,25,42,50,67,75,100].includes(Number(value))?String(value):'';panel.append(input);}
+  const row=document.createElement('div');row.style.cssText='display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap';
+  const cancel=document.createElement('button');cancel.className='btn btn-sm';cancel.textContent='Отмена';cancel.style.cssText='width:auto;color:#ddd;padding:10px 16px';
+  const ok=document.createElement('button');ok.className='btn btn-sm';ok.textContent=confirmText;ok.style.cssText='width:auto;padding:10px 16px;border-color:#ff3333;background:'+(danger?'#650c0c':'#3e0c0c')+';color:#fff';
+  if(select){ok.disabled=!input.value;input.addEventListener('change',()=>ok.disabled=!input.value);}
+  const finish=v=>{document.removeEventListener('keydown',key);overlay.remove();previous?.focus();resolve(v)};
+  const key=e=>{if(e.key==='Escape'){e.preventDefault();finish(null);}if(e.key==='Tab'){const focusable=[...(input?[input]:[]),cancel,ok].filter(x=>!x.disabled);if(e.shiftKey&&document.activeElement===focusable[0]){e.preventDefault();focusable.at(-1)?.focus();}else if(!e.shiftKey&&document.activeElement===focusable.at(-1)){e.preventDefault();focusable[0]?.focus();}}};
+  cancel.onclick=()=>finish(null);ok.onclick=()=>finish(select?Number(input.value):true);overlay.onclick=e=>{if(e.target===overlay)finish(null);};
+  row.append(cancel,ok);panel.append(row);overlay.append(panel);document.body.append(overlay);document.addEventListener('keydown',key);(input||cancel).focus();
+ });
+}
 async function winnerAction(w, edit) {
   const live=w.source==='live',kind=live?'live':'history',id=live?w.discord_id:w.id;
-  let pct;
-  if(edit){
-    const value=prompt(live?'Новый процент неиспользованной скидки (1–100)':'Новый процент в исторической записи (только отображение)',String(w.discount));
-    if(value===null)return;pct=Number(value);
-    if(!Number.isInteger(pct)||pct<1||pct>100){alert('Нужно число от 1 до 100');return;}
-  } else if(!confirm(live&&w.state==='available'?'Удалить из админки и отозвать неиспользованную скидку? Публичная история сохранится.':'Убрать запись из админки? История сайта и уже оформленные заказы сохранятся.'))return;
+  const result=await winnerDialog(edit?{title:'Изменить выигрыш',message:(w.username||'Участник')+' · '+(live?'Изменится неиспользованная скидка.':'Будет изменено отображение исторического выигрыша.'),select:true,value:w.discount,confirmText:'Сохранить'}:{title:'Удалить выигрыш',message:live&&w.state==='available'?'Выигрыш исчезнет из админки и с сайта. Неиспользованная скидка будет отозвана.':'Выигрыш исчезнет из админки и списка победителей на сайте. Уже оформленные заказы останутся без изменений.',confirmText:'Удалить',danger:true});
+  if(result===null)return;
   const status=document.getElementById('winnersStatus');
   try{
-    const r=await adminFetch(BOT_API+'/admin/roulette/winner/'+(edit?'edit':'delete'),{master:true,method:'POST',body:{kind,id,...(edit?{discount:pct}:{})}});
+    const r=await adminFetch(BOT_API+'/admin/roulette/winner/'+(edit?'edit':'delete'),{master:true,method:'POST',body:{kind,id,...(edit?{discount:result}:{})}});
     const d=await r.json();if(!r.ok)throw Error(d.error||'Ошибка');
-    showStatus(status,d.announcement_unchanged?'Скидка изменена. Уже отправленное объявление в Discord не менялось.':edit?'Изменено':'Убрано из админки','ok');
+    showStatus(status,d.announcement_unchanged?'Скидка изменена. Уже отправленное объявление в Discord не менялось.':edit?'Изменено':'Удалено из списка победителей','ok');
     await loadWinners();await loadPromoCodes();
   }catch(e){showStatus(status,'Ошибка: '+e.message,'err');}
 }
+async function resetWinner(uid,username) {
+ const result=await winnerDialog({title:'Сбросить вращение',message:'Для '+(username||uid)+' будет удалён неиспользованный выигрыш и разрешено одно новое вращение. Использованная скидка не сбрасывается.',confirmText:'Сбросить',danger:true});
+ if(!result)return;const status=document.getElementById('winnersStatus');
+ try{const r=await adminFetch(BOT_API+'/admin/roulette/winner/reset',{master:true,method:'POST',body:{discord_id:uid,confirm_unused:true}});const d=await r.json();if(!r.ok)throw Error(d.error||'Ошибка');showStatus(status,'Повторное вращение разрешено','ok');await loadWinners();await loadPromoCodes();}catch(e){showStatus(status,'Ошибка: '+e.message,'err');}
+}
 async function announceWinner(uid) {
-  if(!confirm('Убедись, что в канале рулетки отсутствует объявление об этом выигрыше. Отправить?'))return;
+  const result=await winnerDialog({title:'Уведомление в Discord',message:'Проверь, что объявления об этом выигрыше ещё нет в канале рулетки. Выигрыш не будет выдан повторно.',confirmText:'Отправить'});if(!result)return;
   const status=document.getElementById('winnersStatus');
   try{
     const r=await adminFetch(BOT_API+'/admin/roulette/announce',{master:true,method:'POST',body:{discord_id:uid,confirm_missing:true}});
@@ -2370,6 +2390,7 @@ async function loadWinners() {
    if(live)button(w.announcement_status==='sent'?'✓ Отправлено':'↻ Переслать',()=>announceWinner(w.discord_id),w.announcement_status==='sent'||w.announcement_status==='sending');
    button('✎ Изменить',()=>winnerAction(w,true),live&&w.state!=='available');
    button('✕ Удалить',()=>winnerAction(w,false));
+   if(live&&w.state!=='used')button('↺ Сбросить',()=>resetWinner(w.discord_id,w.username));
    el.append(actions);box.append(el);
   }
  }catch(e){box.textContent='Ошибка: '+e.message;}
@@ -2397,10 +2418,7 @@ async function loadPromoCodes() {
       inner.append(ack);
       if(x.announcement_status!=='sent'&&x.announcement_status!=='sending'){
         const button=document.createElement('button');button.className='btn btn-sm';button.textContent='Отправить в Discord';
-        button.addEventListener('click',async()=>{if(!confirm('Убедись, что в канале рулетки ещё нет объявления об этом выигрыше. Отправить?'))return;
-          button.disabled=true;
-          try{const r=await adminFetch(BOT_API+'/admin/roulette/announce',{method:'POST',master:true,body:{discord_id:x.discord_id,confirm_missing:true}});const d=await r.json();if(!r.ok)throw Error(d.error||'Ошибка');alert(d.announcement?.status==='sent'?'Отправлено':('Статус: '+d.announcement?.status+' · '+(d.announcement?.last_error||'')));await loadPromoCodes();}catch(e){alert(e.message);}finally{button.disabled=false;}
-        });inner.append(button);
+        button.addEventListener('click',()=>announceWinner(x.discord_id));inner.append(button);
       }
       el.append(inner);box.append(el);
     }

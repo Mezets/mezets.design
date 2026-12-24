@@ -3384,6 +3384,7 @@
       document.getElementById('loggedAs').textContent = 'Вы вошли через Discord';
 
       if (!data.can_spin) {
+        if(!stripEl.children.length)buildIdleStrip();
         btn.textContent   = 'Уже крутил';
         btn.style.opacity = '0.4';
         btn.style.cursor  = 'not-allowed';
@@ -3392,7 +3393,7 @@
           const pct = Number(data.discount);
           document.getElementById('resultPct').textContent='Скидка '+pct+'%';
           document.getElementById('resultPct').classList.add('show');
-          document.getElementById('resultCode').textContent=data.available?'На следующий заказ, применится автоматически':data.discount_status==='used'?'Уже использована':'Исторический выигрыш; уточните у администратора';
+          document.getElementById('resultCode').textContent=data.available?'На следующий заказ, применится автоматически':data.discount_status==='used'?'Уже использована':data.discount_status==='revoked'?'Скидка отозвана':'Исторический выигрыш; уточните у администратора';
           document.getElementById('resultCode').classList.add('show');
         }
       } else {
@@ -3551,7 +3552,7 @@
 
   function openRoulette() {
     document.getElementById('rouletteOverlay').classList.add('open');
-    checkCanSpin();
+    loadWinners();checkCanSpin();
   }
   function closeRoulette() {
     document.getElementById('rouletteOverlay').classList.remove('open');
@@ -4114,7 +4115,7 @@
         ${avatarHtml}
         <div class="roulette-winner-info">
           <div class="roulette-winner-name">${esc(w.username)}</div>
-          <div class="roulette-winner-meta">${esc(w.date)} · шанс ${getChance(w.discount)}</div>
+          <div class="roulette-winner-meta">${esc(w.date)} · ${[10,25,42,50,67,75,100].includes(Number(w.discount))?'шанс '+getChance(w.discount):'архив'}</div>
         </div>
         <div class="roulette-winner-badge">${emoji} ${w.discount}%</div>
       `;
