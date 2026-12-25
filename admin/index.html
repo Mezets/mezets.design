@@ -1204,17 +1204,6 @@
         <div class="status" id="usersGateStatus"></div>
       </div>
 
-      <div id="profilesWrap" style="display:none">
-      <div class="card" id="profilesCard">
-        <div class="card-title">🔄 ПРОФИЛИ DISCORD (ники и аватарки)</div>
-        <div class="db-info">Бот заново достанет ник и аватарку по сохранённым ID: у пользователей, заказчиков, авторов отзывов, победителей рулетки и заказчиков работ. Ниже — записи без ID или аватарки, включая отзывы.</div>
-        <button class="btn" id="profilesRefreshBtn" type="button" style="width:auto">🔄 Обновить ники и аватарки</button>
-        <div class="status" id="profilesStatus"></div>
-        <div id="profilesFailed"></div>
-        <div id="profilesMissing"></div><div id="profilesGaps"></div>
-        </div>
-      </div>
-
       <div class="users-grid" id="usersGridWrap" style="display:none">
       <div class="card">
         <div class="card-title">👤 АВТОРИЗОВАННЫЕ <span class="badge" id="usersCount">0</span></div>
@@ -1603,6 +1592,7 @@
 
         <div style="display:flex;gap:8px;margin:14px 0">
           <button class="btn btn-sm" onclick="cooldownClick(this,'dbtable',loadDbTable)" style="flex:1">🔄 Обновить</button>
+          <button type="button" class="btn btn-sm" onclick="document.getElementById('profilesCard').scrollIntoView({behavior:'smooth',block:'start'})" style="flex:1">👤 Профили Discord ↓</button>
           <button class="btn btn-sm" id="dbAddRowButton" hidden onclick="toggleDbAddForm()" style="flex:1;border-color:rgba(0,200,0,0.35);color:#55ff55">➕ Добавить строку</button>
         </div>
 
@@ -1640,6 +1630,16 @@
       </div>
 
       <div id="dataSearchMount"></div>
+      <div id="profilesWrap">
+      <div class="card" id="profilesCard">
+        <div class="card-title">🔄 ПРОФИЛИ DISCORD (ники и аватарки)</div>
+        <div class="db-info">Бот заново достанет ник и аватарку по сохранённым ID: у пользователей, заказчиков, авторов отзывов, победителей рулетки и заказчиков работ. Ниже — записи без ID или аватарки, включая отзывы.</div>
+        <button class="btn" id="profilesRefreshBtn" type="button" style="width:auto">🔄 Обновить ники и аватарки</button>
+        <div class="status" id="profilesStatus"></div>
+        <div id="profilesFailed"></div>
+        <div id="profilesMissing"></div><div id="profilesGaps"></div>
+        </div>
+      </div>
     </div><!-- /tabDb -->
     <div id="tabMonitor" class="tab-panel"><div id="monitorMount"></div></div>
     <div id="tabAudit" class="tab-panel"><div id="auditMount"></div></div>
@@ -1860,13 +1860,11 @@ function enterUsersGate() {
 
   document.getElementById('usersGate').style.display = 'none';
   document.getElementById('usersGridWrap').style.display = 'flex';
-  document.getElementById('profilesWrap').style.display = 'block';
 
   loadUsers();
   loadUnauthUsers();
   loadWatchlist();
   loadBannedIps();
-  pollProfiles();
 }
 
 function switchTab(tab) {
@@ -1878,7 +1876,6 @@ function switchTab(tab) {
   document.querySelector('.wrap').classList.add('wrap-wide');
   if (tab === 'manage') loadWorks();
   if (tab === 'upload') { fetchWorks().then(refreshPickers).catch(() => {}); }
-  if (tab === 'users' && localStorage.getItem('mz_admin_key')) { pollProfiles(); }
   if (tab === 'prices') loadPrices();
   if (tab === 'rules') loadRules();
   if (tab === 'users' && getAdminKey()) { loadUsers(); loadUnauthUsers(); loadWatchlist(); loadBannedIps(); }
@@ -1887,7 +1884,7 @@ function switchTab(tab) {
   if (tab === 'orders' && getAdminKey()) loadWinners();
   if (tab === 'orders' && getAdminKey()) loadPromoCodes();
   if (tab === 'maint' && getAdminKey()) loadMaintenance();
-  if (tab === 'db' && getAdminKey()) {loadDbTablesList();window.mountDataSearch(document.getElementById('dataSearchMount'));}
+  if (tab === 'db' && getAdminKey()) {loadDbTablesList();window.mountDataSearch(document.getElementById('dataSearchMount'));if(!window.profileRefreshBusy)pollProfiles();}
   if (tab === 'analytics') window.mountAnalytics(document.getElementById('analyticsMount'));
   if (tab === 'monitor') window.mountMonitor(document.getElementById('monitorMount'));
   if (tab === 'audit') window.mountAudit(document.getElementById('auditMount'));
@@ -5357,7 +5354,7 @@ async function pollProfiles() {
   }
 }
 
-async function startProfilesRefresh(){window.profileRefreshBusy=true;try{return await window.startProfilesRefreshAll({statusId:'profilesStatus',buttonId:'profilesRefreshBtn',onFinished:async()=>{await loadUsers();try{await fetchWorks();REVIEWS_LIST=null;}catch{};await window.loadProfileGaps?.()}});}finally{window.profileRefreshBusy=false;}}
+async function startProfilesRefresh(){window.profileRefreshBusy=true;try{return await window.startProfilesRefreshAll({statusId:'profilesStatus',buttonId:'profilesRefreshBtn',onFinished:async()=>{try{await fetchWorks();REVIEWS_LIST=null;}catch{};await window.loadProfileGaps?.();if(document.getElementById('tabDb').classList.contains('active')&&DB_CURRENT_TABLE&&!Object.keys(DB_EDITS).length)await loadDbTable();}});}finally{window.profileRefreshBusy=false;}}
 
 function renderProfiles(st) {
   const line = st.running
@@ -5542,6 +5539,6 @@ if (localStorage.getItem('mz_admin_key')) { fetchWorks().then(refreshPickers).ca
 <script src="audit.js?v=1.4.8"></script>
 <script src="backup.js?v=1.4.8"></script>
 <script src="data-search.js?v=1.4.8"></script>
-<script src="profile-refresh-ui.js?v=1.4.8"></script>
+<script src="profile-refresh-ui.js?v=1.4.8-dbprofiles1"></script>
 </body>
 </html>
