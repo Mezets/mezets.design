@@ -787,6 +787,7 @@
     .pcard.sel .wthumb::after { content: '✓'; position: absolute; top: 6px; right: 6px; width: 18px; height: 18px; border-radius: 50%; background: #ff2a2a; color: #fff; font-size: 10px; line-height: 18px; text-align: center; }
     .wtag-group { max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .rv-card { display: flex; gap: 10px; padding: 10px 12px; border: 1px solid rgba(255,0,0,0.22); border-radius: 12px; background: rgba(255,255,255,0.03); }
+    .rv-ph {display:grid;place-items:center;color:#ff9f9f;font-size:10px;}
     .rv-card img, .rv-ph { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: rgba(255,0,0,0.15); }
     .rv-body { min-width: 0; flex: 1; }
     .rv-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 8px; color: #ff6b6b; }
@@ -977,7 +978,7 @@
   window.addEventListener('online', function () { if (shownKind === 'offline') hide(); });
 })();
 </script>
-<link rel="stylesheet" href="admin-theme.css?v=1.4.5">
+<link rel="stylesheet" href="admin-theme.css?v=1.4.6">
 </head>
 <body>
 
@@ -1197,11 +1198,11 @@
       <div id="profilesWrap" style="display:none">
       <div class="card" id="profilesCard">
         <div class="card-title">🔄 ПРОФИЛИ DISCORD (ники и аватарки)</div>
-        <div class="db-info">Бот заново достанет ник и аватарку по сохранённым ID: у заказчиков, победителей рулетки и заказчиков работ в портфолио — даже если человек ни разу не заходил на сайт. Где ID не сохранён, поможет его найти.</div>
+        <div class="db-info">Бот заново достанет ник и аватарку по сохранённым ID: у пользователей, заказчиков, авторов отзывов, победителей рулетки и заказчиков работ. Ниже — записи без ID или аватарки, включая отзывы.</div>
         <button class="btn" id="profilesRefreshBtn" type="button" style="width:auto">🔄 Обновить ники и аватарки</button>
         <div class="status" id="profilesStatus"></div>
         <div id="profilesFailed"></div>
-        <div id="profilesMissing"></div>
+        <div id="profilesMissing"></div><div id="profilesGaps"></div>
         </div>
       </div>
 
@@ -1856,6 +1857,7 @@ function enterUsersGate() {
   loadUnauthUsers();
   loadWatchlist();
   loadBannedIps();
+  pollProfiles();
 }
 
 function switchTab(tab) {
@@ -5134,7 +5136,7 @@ async function saveWorkModal() {
     refreshPickers();
     closeWorkModal();
   } catch (e) {
-    st.textContent = 'Ошибка: ' + e.message;
+    st.textContent = 'Ошибка: ' + (e.message==='invalid_portfolio_path'?'Некорректный путь к файлу':e.message==='work_not_found'?'Работа больше не найдена. Обнови список.':e.message);
   } finally {
     btn.disabled = false;
   }
@@ -5322,6 +5324,7 @@ async function pollProfiles() {
     if (!res.ok) throw new Error(res.status === 403 ? 'Неверный ключ администратора' : 'Сервер ответил ' + res.status);
     const st = await res.json();
     renderProfiles(st);
+    if(window.loadProfileGaps)window.loadProfileGaps();
     btn.disabled = !!window.profileRefreshBusy;
     if(st.running&&!window.profileRefreshBusy)btn.textContent='↻ Продолжить обновление аватарок';
   } catch (e) {
@@ -5330,7 +5333,7 @@ async function pollProfiles() {
   }
 }
 
-async function startProfilesRefresh(){window.profileRefreshBusy=true;try{return await window.startProfilesRefreshAll({statusId:'profilesStatus',buttonId:'profilesRefreshBtn',onFinished:async()=>{await loadUsers();try{await fetchWorks();REVIEWS_LIST=null;}catch{}}});}finally{window.profileRefreshBusy=false;}}
+async function startProfilesRefresh(){window.profileRefreshBusy=true;try{return await window.startProfilesRefreshAll({statusId:'profilesStatus',buttonId:'profilesRefreshBtn',onFinished:async()=>{await loadUsers();try{await fetchWorks();REVIEWS_LIST=null;}catch{};await window.loadProfileGaps?.()}});}finally{window.profileRefreshBusy=false;}}
 
 function renderProfiles(st) {
   const line = st.running
@@ -5348,12 +5351,7 @@ function renderProfiles(st) {
     st.failed.forEach(f => failed.appendChild(pEl('div', 'pfail', (f.username || 'ник неизвестен') + ' · ' + f.id)));
   }
 
-  const missing = $id('profilesMissing');
-  missing.innerHTML = '';
-  const list = st.missing_ids || [];
-  if (!list.length) return;
-  missing.appendChild(pEl('div', 'ptitle', `Рулетка: у ${list.length} победителей не сохранён Discord ID. Найди его по нику и привяжи:`));
-  list.forEach(w => missing.appendChild(missingRow(w)));
+  $id('profilesMissing').replaceChildren();
 }
 
 function missingRow(w){const row=pEl('div','pmiss');const name=pEl('div','pmiss-name',w.username||'Без ника');name.appendChild(pEl('small','',[w.win_date,w.discount?w.discount+'%':''].filter(Boolean).join(' · ')));const go=pEl('button','btn btn-sm','Найти ID в БД');go.type='button';go.style.width='auto';go.onclick=()=>{switchTab('db');setTimeout(()=>document.getElementById('dataSearchMount')?.scrollIntoView({behavior:'smooth'}),150);};row.append(name,go);return row;}
@@ -5365,8 +5363,8 @@ let REVIEWS_LIST = null;
 function reviewCard(r, extra) {
   const card = document.createElement('div');
   card.className = 'rv-card';
-  if (r.avatar) { const im = document.createElement('img'); im.src = r.avatar; im.alt = ''; card.appendChild(im); }
-  else card.appendChild(Object.assign(document.createElement('div'), { className: 'rv-ph' }));
+  if (r.avatar) { const im = document.createElement('img'); im.alt = ''; im.addEventListener('error',()=>im.replaceWith(Object.assign(document.createElement('div'),{className:'rv-ph',textContent:'?'})),{once:true}); im.src = r.avatar; card.appendChild(im); }
+  else card.appendChild(Object.assign(document.createElement('div'), { className: 'rv-ph',textContent:'?' }));
   const body = document.createElement('div'); body.className = 'rv-body';
   const head = document.createElement('div'); head.className = 'rv-head';
   head.appendChild(Object.assign(document.createElement('span'), { textContent: r.author || 'Аноним' }));
@@ -5515,11 +5513,11 @@ if (localStorage.getItem('mz_admin_key')) { fetchWorks().then(refreshPickers).ca
     document.addEventListener('mouseleave', () => root.classList.remove('cur-on'));
   })();
 </script>
-<script src="analytics.js?v=1.4.5"></script>
-<script src="monitor.js?v=1.4.5"></script>
-<script src="audit.js?v=1.4.5"></script>
-<script src="backup.js?v=1.4.5"></script>
-<script src="data-search.js?v=1.4.5"></script>
-<script src="profile-refresh-ui.js?v=1.4.5"></script>
+<script src="analytics.js?v=1.4.6"></script>
+<script src="monitor.js?v=1.4.6"></script>
+<script src="audit.js?v=1.4.6"></script>
+<script src="backup.js?v=1.4.6"></script>
+<script src="data-search.js?v=1.4.6"></script>
+<script src="profile-refresh-ui.js?v=1.4.6"></script>
 </body>
 </html>

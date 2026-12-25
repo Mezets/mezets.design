@@ -4371,8 +4371,9 @@
       authorEl.appendChild(lbl);
       if (item.author.avatar) {
         const av = document.createElement('img');
-        av.src = item.author.avatar;
         av.alt = '';
+        av.addEventListener('error',()=>av.remove(),{once:true});
+        av.src = item.author.avatar;
         authorEl.appendChild(av);
       }
       const nm = document.createElement('span');
@@ -4395,7 +4396,7 @@
       head.className = 'pmr-head';
       if (rv.avatar) {
         const av = document.createElement('img');
-        av.src = rv.avatar; av.alt = '';
+        av.alt = ''; av.addEventListener('error',()=>av.remove(),{once:true}); av.src = rv.avatar;
         head.appendChild(av);
       }
       const who = document.createElement('span');
@@ -4799,7 +4800,7 @@
   // Работы приходят из БД (Railway), правятся в админке. Массив PORTFOLIO_ITEMS выше — запасной
   // вариант на случай, если бэкенд недоступен; файлы (картинки/видео) лежат на сайте.
   function portfolioSig(entries) {
-    return JSON.stringify(entries.map(e => (e.group ? e.group : [e]).map(i => [i.img, i.type, i.time, !!i.new, i.author ? i.author.name : null, i.review ? [i.review.author, i.review.rating, i.review.comment, i.review.order_type] : null])));
+    return JSON.stringify(entries.map(e => (e.group ? e.group : [e]).map(i => [i.img, i.type, i.time, !!i.new, i.author ? [i.author.name,i.author.avatar] : null, i.review ? [i.review.author,i.review.avatar,i.review.rating,i.review.comment,i.review.date,i.review.order_type] : null])));
   }
   function buildPortfolioEntries(list) {
     const entries = [];
