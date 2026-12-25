@@ -848,15 +848,15 @@
   var TEXTS = {
     net: {
       title: 'Технические неполадки',
-      text: 'Не удалось связаться с сервером. Если данные не появляются — включи средство обхода блокировок (VPN) и обнови страницу.'
+      text: 'Не удалось получить ответ от сервера. Проверь подключение и повтори запрос. Не перезагружай страницу, пока не сохранишь изменения.'
     },
     media: {
       title: 'Часть страницы не загрузилась',
-      text: 'Картинки или файлы не открываются. Возможно, у тебя блокировка — включи средство обхода блокировок (VPN) и обнови страницу.'
+      text: 'Некоторые картинки или файлы не открываются. Это не означает, что база данных недоступна.'
     },
     offline: {
       title: 'Нет подключения к интернету',
-      text: 'Проверь соединение. Если интернет есть, а сайт не грузится — включи средство обхода блокировок (VPN).'
+      text: 'Проверь подключение к интернету и попробуй ещё раз.'
     }
   };
 
@@ -870,8 +870,8 @@
     var st = document.createElement('style');
     st.id = 'mzNetStyle';
     st.textContent =
-      '#mzNetNotice{position:fixed;left:50%;bottom:18px;z-index:2147482000;width:calc(100% - 28px);max-width:540px;' +
-      'transform:translate(-50%,0);display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;' +
+      '#mzNetNotice{position:fixed;right:14px;top:14px;z-index:2147482000;width:calc(100% - 28px);max-width:420px;' +
+      'display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;' +
       'background:rgba(12,0,0,.96);border:1px solid rgba(255,60,60,.4);box-shadow:0 0 40px rgba(255,0,0,.22),0 10px 40px rgba(0,0,0,.5);' +
       'font-family:"Press Start 2P",monospace;color:rgba(255,225,225,.92);animation:mznIn .3s cubic-bezier(.22,.61,.36,1)}' +
       '#mzNetNotice[hidden]{display:none}' +
@@ -885,7 +885,7 @@
       'background:linear-gradient(135deg,#ff2a2a,#b00000);box-shadow:0 0 12px rgba(255,0,0,.35)}' +
       '#mzNetNotice .mzn-x{flex-shrink:0;background:none;border:0;color:rgba(255,200,200,.5);font-size:11px;line-height:1;padding:4px 6px}' +
       '#mzNetNotice .mzn-x:hover{color:#ff2a2a}' +
-      '@keyframes mznIn{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}' +
+      '@keyframes mznIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}' +
       '@media (prefers-reduced-motion:reduce){#mzNetNotice{animation:none}}';
     (document.head || document.documentElement).appendChild(st);
   }
@@ -903,8 +903,15 @@
     var title = document.createElement('div'); title.className = 'mzn-title';
     var text = document.createElement('div'); text.className = 'mzn-text';
     var actions = document.createElement('div'); actions.className = 'mzn-actions';
-    var reload = document.createElement('button'); reload.type = 'button'; reload.className = 'mzn-btn'; reload.textContent = 'Обновить страницу';
-    reload.addEventListener('click', function () { location.reload(); });
+    var reload = document.createElement('button'); reload.type = 'button'; reload.className = 'mzn-btn'; reload.textContent = 'Проверить связь';
+    reload.addEventListener('click', async function () {
+      reload.disabled=true;reload.textContent='Проверяю…';
+      try {
+        const r=await origFetch.call(window,'https://mez-backend.zalupamusic.workers.dev/health',{cache:'no-store',signal:AbortSignal.timeout(7000)});
+        if(r.ok){hide();failHost='';}else{text.textContent='Сервер ответил HTTP '+r.status+'. Повтори запрос позже.';}
+      } catch(e){text.textContent='Сервер пока не отвечает. Проверь подключение и попробуй снова.';}
+      finally{reload.disabled=false;reload.textContent='Проверить связь';}
+    });
     actions.appendChild(reload);
     body.appendChild(title); body.appendChild(text); body.appendChild(actions);
     var close = document.createElement('button'); close.type = 'button'; close.className = 'mzn-x'; close.setAttribute('aria-label', 'Закрыть'); close.textContent = '✕';
@@ -954,7 +961,8 @@
       var url = typeof input === 'string' ? input : (input && input.url) || '';
       var host = hostOf(url);
       return origFetch.apply(this, arguments).then(function (res) {
-        if (res && (res.status === 0 || (res.status >= 502 && res.status <= 504))) noteFailure(host);
+        const jsonResponse=/application\/(?:[\w.+-]*\+)?json/i.test(res?.headers?.get('content-type')||'');
+        if (res && (res.status === 0 || (!jsonResponse && res.status >= 502 && res.status <= 504))) noteFailure(host);
         else noteSuccess(host);
         return res;
       }, function (err) {
@@ -968,6 +976,7 @@
   window.addEventListener('error', function (e) {
     var t = e && e.target;
     if (!t || !t.tagName || ['IMG', 'VIDEO', 'SOURCE'].indexOf(t.tagName) === -1) return;
+    if(t.tagName==='IMG'&&/discordapp\.(?:com|net)$/.test(hostOf(t.currentSrc||t.src||'')))return;
     var now = Date.now();
     mediaErrors = mediaErrors.filter(function (ts) { return now - ts < MEDIA_WINDOW; });
     mediaErrors.push(now);
@@ -978,7 +987,7 @@
   window.addEventListener('online', function () { if (shownKind === 'offline') hide(); });
 })();
 </script>
-<link rel="stylesheet" href="admin-theme.css?v=1.4.6">
+<link rel="stylesheet" href="admin-theme.css?v=1.4.7">
 </head>
 <body>
 
@@ -3451,7 +3460,7 @@ const DB_ORDER_EDITABLE=new Set(['username','description','category','payment_me
 const DB_ENUMS={status:{new:'Новый',in_progress:'В работе',completed:'Выполнен',cancelled:'Отменён',archived:'Архивирован'},payment_method:{sbp:'СБП / перевод',card:'Карта',steam_gift:'Подарок Steam',steam_topup:'Баланс Steam'},discount_type:{percent:'Процент',fixed:'Фиксированная сумма'},source:{website:'Сайт',discord:'Discord',archive:'Восстановленный архив',sequence:'Служебная запись'},state:{available:'Доступна',used:'Использована',unknown:'Неизвестно'},delivery:{synced:'Синхронизировано',pending:'Ожидает отправки',uncertain:'Не подтверждено',not_linked:'Нет канала',stored:'Сохранено'}};
 const DB_BOOL=new Set(['banned','is_active','from_discord','show_author','is_new','important','identity_metadata_only','admin_override','admin_hidden']);
 const DB_ARCHIVE_EDITABLE=new Set(['discord_id','created_at','closed_at']);
-function dbOptions(table,col,row){if(table==='order_ratings'&&col==='rating')return {'1':'1 ★','2':'2 ★','3':'3 ★','4':'4 ★','5':'5 ★'};if((table==='roulette_history'&&col==='display_discount')||(table==='roulette_discounts'&&col==='discount'))return Object.fromEntries([10,25,42,50,67,75,100].map(n=>[String(n),n+'%']));if(table==='order_ratings'&&col==='order_type')return {'Обычный':'Обычный','Анимированный':'Анимированный','Комбинированный':'Комбинированный','Неизвестно':'Неизвестно'};if(table==='orders'&&row?.source==='archive'&&col==='payment_method')return {...DB_ENUMS.payment_method,'Переводом':'Перевод (архив)','Провинс':'Валюта MTA','Steam':'Steam','Бесплатно':'Бесплатно','Неизвестно':'Неизвестно'};return col==='category'?DB_CATEGORY_LABELS:DB_BOOL.has(col)?{'0':'Нет','1':'Да'}:DB_ENUMS[col]||null;}
+function dbOptions(table,col,row){if(table==='order_ratings'&&col==='rating')return {'1':'1 ★','2':'2 ★','3':'3 ★','4':'4 ★','5':'5 ★'};if((table==='roulette_history'&&col==='display_discount')||(table==='roulette_discounts'&&col==='discount'))return Object.fromEntries([10,25,42,50,67,75,100].map(n=>[String(n),n+'%']));if(table==='order_ratings'&&col==='order_type')return {'Обычный':'Обычный','Анимированный':'Анимированный','Комбинированный':'Комбинированный','Неизвестно':'Неизвестно'};if(table==='orders'&&row?.source==='archive'&&col==='payment_method')return {...DB_ENUMS.payment_method,'Переводом':'Перевод (архив)','Провинс':'Валюта MTA','Steam':'Steam','Бесплатно':'Бесплатно','Неизвестно':'Неизвестно'};return (col==='category'||col==='service_category')?DB_CATEGORY_LABELS:DB_BOOL.has(col)?{'0':'Нет','1':'Да'}:DB_ENUMS[col]||null;}
 function dbCanEdit(table,col,row){if(table!=='orders')return Array.isArray(row?._editable_fields)&&row._editable_fields.includes(col);return row?.source!=='sequence'&&(DB_ORDER_EDITABLE.has(col)||(row?.source==='archive'&&DB_ARCHIVE_EDITABLE.has(col)));}
 let DB_EDITS = {};
 let DB_VIEW = { q: '', sortCol: '', sortDir: 1, page: 0, size: 50 };
@@ -3492,7 +3501,7 @@ const DB_COL_LABELS = {
   discord_channel_id:'ID канала Discord', updated_at:'Обновлено', order_id:'Заказ №', author:'Автор', author_id:'ID автора',
   content:'Текст', from_discord:'Из Discord', discord_message_id:'ID сообщения Discord', message_id:'ID сообщения',
   discord_url:'Ссылка Discord', filename:'Имя файла', comment:'Комментарий', author_label:'Имя заказчика на сайте',
-  identity_metadata_only:'ID для истории, без доступа', admin_override:'Исправлено админом',admin_hidden:'Скрыто',display_discount:'Отображаемая скидка',revoked_at:'Отозвано',order_type:'Вид заказа',payment:'Оплата',source:'Источник', delivery:'Доставка сообщения', login_at:'Последний вход', state:'Состояние скидки', awarded_at:'Выдана', discount_type:'Вид скидки', discount_value:'Величина скидки', discount_reason:'Причина скидки', review_json:'Привязанный отзыв', important:'Важно', title:'Заголовок', text:'Текст',
+  original_order:'Номер из отзыва',service_category:'Категория услуги',identity_metadata_only:'ID для истории, без доступа', admin_override:'Исправлено админом',admin_hidden:'Скрыто',display_discount:'Отображаемая скидка',revoked_at:'Отозвано',order_type:'Вид заказа',payment:'Оплата',source:'Источник', delivery:'Доставка сообщения', login_at:'Последний вход', state:'Состояние скидки', awarded_at:'Выдана', discount_type:'Вид скидки', discount_value:'Величина скидки', discount_reason:'Причина скидки', review_json:'Привязанный отзыв', important:'Важно', title:'Заголовок', text:'Текст',
 };
 const DB_COL_BY_TABLE = {
   categories:  { name:'Код категории', label:'Название на сайте' },
@@ -4863,6 +4872,19 @@ function chipPicker(chipsEl, inputEl, optionsFn) {
 function refreshPickers() { _pickerRenders.forEach(r => r()); }
 
 /* выбор заказчика: вписать Discord ID или найти по нику */
+function profileLookupError(code,status){
+  if(code==='discord_404')return 'Discord не нашёл такой ID. Проверь цифры или наличие аккаунта.';
+  if(code==='discord_401')return 'Discord отклонил токен бота (401).';
+  if(code==='discord_403')return 'Discord не дал боту доступ к профилю (403).';
+  if(code==='discord_429'||status===429)return 'Слишком много запросов к Discord. Подожди и повтори.';
+  if(code==='discord_not_configured')return 'Токен бота не настроен.';
+  if(code==='profile_database_error')return 'Профиль найден, но обновить базу пока не получилось.';
+  if(code==='discord_network_error'||code==='discord_invalid_response'||/^discord_5/.test(code||''))return 'Discord временно недоступен. Повтори попытку.';
+  if(code==='forbidden')return 'Неверный ключ администратора (403).';
+  if(code==='invalid_discord_id')return 'Некорректный Discord ID.';
+  if(code==='discord_profile_identity_mismatch')return 'Discord вернул другой ID. Профиль не привязан.';
+  return 'Не удалось проверить профиль'+(status?' (HTTP '+status+')':'')+'. Повтори попытку.';
+}
 function userPicker(chipsEl, inputEl, infoEl, onPick) {
   let timer = 0, seq = 0;
   const known = Object.create(null);
@@ -4872,39 +4894,41 @@ function userPicker(chipsEl, inputEl, infoEl, onPick) {
     if (warn) { infoEl.textContent = warn; return; }
     const u = known[id];
     if (!u) return;
+    if(u.warning)infoEl.style.color='#ffb46b';
     if (u.avatar) {
       const im = document.createElement('img');
-      im.src = u.avatar; im.alt = '';
+      im.alt = ''; im.addEventListener('error',()=>im.remove(),{once:true}); im.src = u.avatar;
       im.style.cssText = 'width:18px;height:18px;border-radius:50%;vertical-align:middle;margin-right:6px;object-fit:cover';
       infoEl.appendChild(im);
     }
-    infoEl.appendChild(document.createTextNode('✓ ' + u.name));
+    infoEl.appendChild(document.createTextNode((u.cached?'◷ ':'✓ ') + u.name+(u.warning?' · '+(u.cached?'сохранённый профиль; ':'')+profileLookupError(u.warning):'')));
   }
   async function lookup() {
     const q = inputEl.value.trim();
     const my = ++seq;
     chipsEl.innerHTML = '';
     if (/^\d{16,22}$/.test(q)) {
-      if (known[q]) { showInfo(q); return; }
+      if (known[q]&&!known[q].warning) { showInfo(q); return; }
       infoEl.style.color = ''; infoEl.textContent = 'Ищу в Discord…';
       try {
         const res = await adminFetch(`${BOT_API}/admin/discord/user?id=${encodeURIComponent(q)}`);
-        if (my !== seq) return;
-        if (res.ok) {
-          const data = await res.json();
-          known[q] = { name: data.username, avatar: data.avatar };
+        const data=await res.json().catch(()=>({}));
+        if (my !== seq || inputEl.value.trim()!==q) return;
+        if (res.ok && String(data.discord_id||data.id)===q) {
+          known[q] = { name: data.username, avatar: data.avatar,warning:data.warning,cached:data.profile_source==='cache' };
           showInfo(q);
-        } else showInfo(q, '⚠ Discord не нашёл такой ID');
-      } catch (e) { infoEl.textContent = ''; }
+        } else showInfo(q, '⚠ '+profileLookupError(data.error,res.status));
+      } catch (e) { if(my===seq&&inputEl.value.trim()===q)showInfo(q,'⚠ Нет ответа от сервера. Проверь связь и повтори.'); }
       return;
     }
     infoEl.textContent = '';
     if (q.length < 2) return;
     try {
       const res = await adminFetch(`${BOT_API}/admin/discord/search?q=${encodeURIComponent(q)}`);
-      if (!res.ok || my !== seq) return;
+      if(my!==seq||inputEl.value.trim()!==q)return;
+      if(!res.ok){const data=await res.json().catch(()=>({}));showInfo(q,'⚠ '+profileLookupError(data.error,res.status));return;}
       const data = await res.json();
-      if(my!==seq)return;
+      if(my!==seq||inputEl.value.trim()!==q)return;
       (data.users || []).forEach(u => {
         const id=String(u.discord_id||u.id||'');if(!/^\d{16,22}$/.test(id))return;
         known[id] = { name: u.username || id, avatar: u.avatar || '' };
@@ -4920,15 +4944,15 @@ function userPicker(chipsEl, inputEl, infoEl, onPick) {
         });
         chipsEl.appendChild(b);
       });
-    } catch (e) { /* без подсказок — ID можно вписать вручную */ }
+    } catch (e) { if(my===seq&&inputEl.value.trim()===q)showInfo(q,'⚠ Нет ответа от сервера. Discord ID можно ввести вручную.'); }
   }
   inputEl.addEventListener('input', () => {
-    clearTimeout(timer); timer = setTimeout(lookup, 300);
+    ++seq;clearTimeout(timer); timer = setTimeout(lookup, 300);
     if (onPick && /^\d{16,22}$/.test(inputEl.value.trim())) onPick(inputEl.value.trim());
   });
   return {
     setKnown(id, name, avatar) {
-      chipsEl.innerHTML = ''; infoEl.textContent = ''; infoEl.style.color = '';
+      ++seq;clearTimeout(timer);chipsEl.innerHTML = ''; infoEl.textContent = ''; infoEl.style.color = '';
       if (id && name) { known[id] = { name, avatar: avatar || '' }; showInfo(id); }
     },
   };
@@ -5371,7 +5395,7 @@ function reviewCard(r, extra) {
   head.appendChild(Object.assign(document.createElement('span'), { className: 'rv-stars', textContent: '★'.repeat(r.rating || 0) + '☆'.repeat(Math.max(0, 5 - (r.rating || 0))) }));
   if (extra) head.appendChild(extra);
   body.appendChild(head);
-  const metaText = [r.date, r.order ? 'Заказ ' + r.order : '', r.order_type].filter(Boolean).join(' · ');
+  const metaText = [r.date, r.order ? 'Заказ ' + r.order : '', r.category_label, r.order_type].filter(Boolean).join(' · ');
   if (metaText) body.appendChild(Object.assign(document.createElement('div'), { className: 'rv-meta', textContent: metaText }));
   if (r.comment) body.appendChild(Object.assign(document.createElement('div'), { className: 'rv-comment', textContent: r.comment }));
   card.appendChild(body);
@@ -5446,7 +5470,7 @@ function renderReviewPicker() {
     if (match) { tag = Object.assign(document.createElement('span'), { className: 'rv-tag', textContent: 'похоже на заказчика' }); }
     else if (usedBy[r.id] && wmCurrent && usedBy[r.id].id !== wmCurrent.id) { tag = Object.assign(document.createElement('span'), { className: 'rv-tag used', textContent: 'уже у другой работы' }); }
     const card = reviewCard(r, tag);
-    card.addEventListener('click', () => saveWorkReview({ id: r.id, author: r.author, avatar: r.avatar, rating: r.rating, comment: r.comment, date: r.date, order: r.order, order_type: r.order_type }));
+    card.addEventListener('click', () => saveWorkReview({ id: r.id, author: r.author, avatar: r.avatar, rating: r.rating, comment: r.comment, date: r.date, order: r.order, order_type: r.order_type, category_label:r.category_label }));
     list.appendChild(card);
   });
 }
@@ -5513,11 +5537,11 @@ if (localStorage.getItem('mz_admin_key')) { fetchWorks().then(refreshPickers).ca
     document.addEventListener('mouseleave', () => root.classList.remove('cur-on'));
   })();
 </script>
-<script src="analytics.js?v=1.4.6"></script>
-<script src="monitor.js?v=1.4.6"></script>
-<script src="audit.js?v=1.4.6"></script>
-<script src="backup.js?v=1.4.6"></script>
-<script src="data-search.js?v=1.4.6"></script>
-<script src="profile-refresh-ui.js?v=1.4.6"></script>
+<script src="analytics.js?v=1.4.7"></script>
+<script src="monitor.js?v=1.4.7"></script>
+<script src="audit.js?v=1.4.7"></script>
+<script src="backup.js?v=1.4.7"></script>
+<script src="data-search.js?v=1.4.7"></script>
+<script src="profile-refresh-ui.js?v=1.4.7"></script>
 </body>
 </html>

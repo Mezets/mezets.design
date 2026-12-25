@@ -3579,10 +3579,12 @@
       ? `<img class="review-avatar" src="${esc(r.avatar)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'review-avatar-placeholder',textContent:'?'}))">`
       : `<div class="review-avatar-placeholder">?</div>`;
     const comment = r.comment ? `<div class="review-comment">${esc(r.comment)}</div>` : '';
-    const orderType = (r.order_type && !/^не указан/i.test(String(r.order_type).trim())) ? String(r.order_type).trim() : '';
-    const typeTag = orderType ? `<span class="review-type">${esc(orderType)}</span>` : '';
-    const orderNo = r.order ? `<span class="review-order-no">Заказ ${esc(r.order)}</span>` : '';
-    const orderInfo = (typeTag || orderNo) ? `<div class="review-order">${typeTag}${orderNo}</div>` : '';
+    const category = r.category_label ? String(r.category_label).trim() : '';
+    const orderType = (r.order_type && !/^(?:не указан|неизвест)/i.test(String(r.order_type).trim())) ? String(r.order_type).trim() : '';
+    const categoryTag = category ? `<span class="review-type">Категория: ${esc(category)}</span>` : '<span class="review-order-no">Категория не указана</span>';
+    const typeTag = orderType ? `<span class="review-type">Вид: ${esc(orderType)}</span>` : '';
+    const orderNo = r.review_display_version === 2 && /^#\d{1,15}(?:[/-]\d{1,15})?$/.test(String(r.order || '')) ? `<span class="review-order-no">Заказ ${esc(r.order)}${r.archived_reference?' · архив':''}</span>` : '';
+    const orderInfo = `<div class="review-order">${orderNo}${categoryTag}${typeTag}</div>`;
     const el = document.createElement('div');
     el.className = 'review-item';
     el.style.animationDelay = `${idx * 60}ms`;
@@ -3613,7 +3615,7 @@
   async function loadReviews() {
     const list = document.getElementById('reviewsList');
     if (!reviewsSig) {
-      const cached = cacheRead('reviews');
+      const cached = cacheRead('reviews_v2');
       if (cached && cached.length) paintReviews(list, cached);
     }
     try {
@@ -3625,7 +3627,7 @@
         list.innerHTML = '<div class="reviews-loading">Отзывов пока нет</div>';
         return;
       }
-      cacheWrite('reviews', data.reviews);
+      cacheWrite('reviews_v2', data.reviews);
       paintReviews(list, data.reviews);
     } catch(e) {
       console.error('Reviews fetch error:', e);
@@ -3636,7 +3638,7 @@
         if (!res2.ok) throw new Error(`HTTP ${res2.status}`);
         const data2 = await res2.json();
         if (data2.reviews && data2.reviews.length > 0) {
-          cacheWrite('reviews', data2.reviews);
+          cacheWrite('reviews_v2', data2.reviews);
           paintReviews(list, data2.reviews);
           return;
         }
@@ -4413,7 +4415,7 @@
       }
       head.appendChild(stars);
       reviewEl.appendChild(head);
-      const metaTxt = [rv.date, rv.order ? 'Заказ ' + rv.order : '', rv.order_type].filter(Boolean).join(' · ');
+      const metaTxt = [rv.date, rv.order ? 'Заказ ' + rv.order : '', rv.category_label, rv.order_type].filter(Boolean).join(' · ');
       if (metaTxt) {
         const meta = document.createElement('div');
         meta.className = 'pmr-meta';
