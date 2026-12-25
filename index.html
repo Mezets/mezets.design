@@ -2938,7 +2938,7 @@
 <img src="cow.png" alt="cow" class="flying-cow" id="flyingCow" title="Жми на корову!">
 <audio id="cowSound" src="cow.mp3" preload="auto"></audio>
 
-<script src="common.js?v=1.4.1"></script>
+<script src="common.js?v=1.4.8-ban1"></script>
 
 <script>
 
@@ -3583,7 +3583,7 @@
     const orderType = (r.order_type && !/^(?:не указан|неизвест)/i.test(String(r.order_type).trim())) ? String(r.order_type).trim() : '';
     const categoryTag = category ? `<span class="review-type">Категория: ${esc(category)}</span>` : '<span class="review-order-no">Категория не указана</span>';
     const typeTag = orderType ? `<span class="review-type">Вид: ${esc(orderType)}</span>` : '';
-    const orderNo = r.review_display_version === 2 && /^#\d{1,15}(?:[/-]\d{1,15})?$/.test(String(r.order || '')) ? `<span class="review-order-no">Заказ ${esc(r.order)}${r.archived_reference?' · архив':''}</span>` : '';
+    const orderNo = r.review_display_version === 2 && /^#\d{1,15}(?:[/-]\d{1,15})?$/.test(String(r.order || '')) ? `<span class="review-order-no">Заказ ${esc(r.order)}</span>` : '';
     const orderInfo = `<div class="review-order">${orderNo}${categoryTag}${typeTag}</div>`;
     const el = document.createElement('div');
     el.className = 'review-item';
