@@ -547,16 +547,8 @@ img.msg-avatar { border: 2px solid rgba(255,70,70,0.5); }
     document.body.appendChild(el);
     var dismissed = false;
     el.querySelector('.vpn-banner-close').addEventListener('click', function () { dismissed = true; el.classList.remove('show'); });
-    function api() { return (typeof BAN_API !== 'undefined' && BAN_API) ? BAN_API : 'https://mez-backend.zalupamusic.workers.dev'; }
-    function check() {
-      var ctrl = new AbortController();
-      var timer = setTimeout(function () { ctrl.abort(); }, 8000);
-      fetch(api() + '/maintenance-status', { mode: 'cors', cache: 'no-store', signal: ctrl.signal })
-        .then(function (r) { clearTimeout(timer); if (!r.ok) throw new Error(); el.classList.remove('show'); })
-        .catch(function () { clearTimeout(timer); if (!dismissed) el.classList.add('show'); });
-    }
-    check();
-    setInterval(check, 60000);
+    window.addEventListener('mez-online',()=>el.classList.remove('show'));
+    window.addEventListener('mez-offline',()=>{if(!dismissed)el.classList.add('show')});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
@@ -615,7 +607,7 @@ img.msg-avatar { border: 2px solid rgba(255,70,70,0.5); }
           <textarea id="orderEditTaskInput" class="order-textarea" style="height:70px" placeholder="Опиши задачу..."></textarea>
           <div class="order-extra" id="orderExtraInfo"></div>
           <div class="pop-actions" style="display:flex;gap:8px;margin-top:8px">
-            <button class="btn btn-sm" onclick="saveOrderEditClient()" style="flex:1;border-color:rgba(0,200,0,0.35);color:#55ff55">💾 Сохранить</button>
+            <button class="btn btn-sm" onclick="saveOrderEditClient()" style="flex:1;border-color:rgba(0,200,0,0.35);color:#55ff55">Сохранить</button>
             <button class="btn btn-sm" onclick="toggleFieldPopover(null,'task',false)" style="width:auto">Отмена</button>
           </div>
         </div>
@@ -626,7 +618,7 @@ img.msg-avatar { border: 2px solid rgba(255,70,70,0.5); }
           <label style="margin-top:8px">Банк</label>
           <select id="orderEditBankInput" class="order-select"></select>
           <div class="pop-actions" style="display:flex;gap:8px;margin-top:8px">
-            <button class="btn btn-sm" onclick="saveOrderEditClient()" style="flex:1;border-color:rgba(0,200,0,0.35);color:#55ff55">💾 Сохранить</button>
+            <button class="btn btn-sm" onclick="saveOrderEditClient()" style="flex:1;border-color:rgba(0,200,0,0.35);color:#55ff55">Сохранить</button>
             <button class="btn btn-sm" onclick="toggleFieldPopover(null,'payment',false)" style="width:auto">Отмена</button>
           </div>
         </div>
@@ -638,7 +630,7 @@ img.msg-avatar { border: 2px solid rgba(255,70,70,0.5); }
           </div>
           <div class="order-edit-total"><span>Итого</span><b id="orderEditTotalPrice">0 ₽</b></div>
           <div class="pop-actions" style="display:flex;gap:8px;margin-top:8px">
-            <button class="btn btn-sm" onclick="saveOrderEditClient()" style="flex:1;border-color:rgba(0,200,0,0.35);color:#55ff55">💾 Сохранить</button>
+            <button class="btn btn-sm" onclick="saveOrderEditClient()" style="flex:1;border-color:rgba(0,200,0,0.35);color:#55ff55">Сохранить</button>
             <button class="btn btn-sm" onclick="toggleFieldPopover(null,'items',false)" style="width:auto">Отмена</button>
           </div>
         </div>
@@ -649,19 +641,20 @@ img.msg-avatar { border: 2px solid rgba(255,70,70,0.5); }
       </div>
     </div>
 
+    <div id="chatNotice" role="status"></div>
     <div class="chat-box" id="chatBox"></div>
     <div class="order-panel-input">
       <button class="btn btn-sm chat-file-btn" onclick="uploadFile()" title="Прикрепить файл" style="flex-shrink:0">📎</button>
       <input class="chat-input" id="msgInput" placeholder="Сообщение..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg()}">
-      <button class="btn btn-sm chat-send" onclick="sendMsg()" title="Отправить" style="flex-shrink:0;border-color:rgba(255,0,0,0.35)">Отправить →</button>
+      <button class="btn btn-sm chat-send" onclick="sendMsg()" title="Отправить" style="flex-shrink:0;border-color:rgba(255,0,0,0.35)">Отправить</button>
     </div>
   </div>
 </div>
 
-<script src="../common.js?v=1.4.8-ban1"></script>
+<script src="../chat-history.js?v=1.4.9"></script>
+<script src="../common.js?v=1.4.9"></script>
 <script>
-checkSiteBanOnLoad();
-checkMaintenance();
+
 
 const API = BAN_API; // из common.js
 let orderId = null;
@@ -736,7 +729,7 @@ async function loadOrder() {
     const r = await fetch(`${API}/api/order/${orderId}?session=${encodeURIComponent(session)}`);
     if (!r.ok) { showNotFound(); return; }
     const d = await r.json();
-    renderOrder(d.order, d.messages || [], d.attachments || []);
+    renderOrder(d.order, d.messages || [], d.attachments || [],d.more);
     startPolling();
   } catch(e) { showNotFound(); }
 }
@@ -782,13 +775,13 @@ function parseDescription(description) {
 
 function renderMeta(order) {
   const parsed = parseDescription(order.description);
-  const canEdit = order.status !== 'completed' && order.status !== 'cancelled';
-  const statusLabels = { 'new': 'Новый', 'in_progress': 'В работе', 'completed': 'Выполнен', 'cancelled': 'Отменён' };
+  const canEdit = !isClosed(order);
+  const statusLabels = { 'new': 'Новый', 'in_progress': 'В работе', 'completed': 'Выполнен', 'cancelled': 'Отменён', archived:'Архив' };
   const payLabel = PAYMENT_LABELS[order.payment_method] || order.payment_method || '—';
   const payText = payLabel + (parsed.bank ? ' · ' + parsed.bank : '');
   const itemsCount = Object.keys(parseSelectedItems(parsed.selected)).length;
   const taskPreview = parsed.task ? (parsed.task.length > 24 ? parsed.task.slice(0, 24).trim() + '…' : parsed.task) : 'Что нужно';
-  const price = order.estimated_price ? order.estimated_price + '₽' : '?₽';
+  const price = displayPrice(order);
   const trig = (key, inner, title) =>
     `<span class="meta-trigger" data-pop="${key}" onclick="event.stopPropagation();toggleFieldPopover(this,'${key}')" title="${escapeHtml(title)}">${inner}</span>`;
   g('orderMeta').innerHTML = [
@@ -809,7 +802,7 @@ function setPopoversReadOnly(ro) {
   if (ta) ta.readOnly = !!ro;
 }
 
-function renderOrder(order, messages, attachments) {
+function renderOrder(order, messages, attachments,more) {
   g('loadingState').style.display = 'none';
   g('chatContent').style.display = 'flex';
 
@@ -819,12 +812,8 @@ function renderOrder(order, messages, attachments) {
   renderMeta(order);
   populateEditPopovers(order);
 
-  const closeBtn = g('closeOrderBtn');
-  if (closeBtn) {
-    closeBtn.style.display = (order.status === 'completed' || order.status === 'cancelled') ? 'none' : 'inline-flex';
-  }
-
-  renderMessages(messages, attachments);
+  updateChatState(order);
+  historyView.reset({messages,attachments,more});
 }
 
 let editCatIndex = 0;
@@ -857,9 +846,10 @@ async function loadEditPriceSections() {
   try {
     const r = await fetch(`${API}/api/prices`);
     const d = await r.json();
-    editPriceSections = d.sections || [];
+    if(!d.sections?.length)return [];
+    editPriceSections = d.sections;
   } catch(e) {
-    editPriceSections = [];
+    return [];
   }
   return editPriceSections;
 }
@@ -946,7 +936,7 @@ function updateEditTotal(live) {
     void out.offsetWidth;
     out.classList.add('total-pulse');
   }
-  const topPrice = live ? g('orderPriceChip') : null;   // цена в шапке меняется только пока двигаешь позиции
+  const topPrice = live && CURRENT_ORDER.final_price == null ? g('orderPriceChip') : null;   // цена в шапке меняется только пока двигаешь позиции
   if (topPrice) {
     topPrice.textContent = `${total}₽`;
     topPrice.classList.remove('total-pulse');
@@ -986,7 +976,7 @@ function toggleFieldPopover(triggerEl, key, force) {
     if (CURRENT_ORDER) populateEditPopovers(CURRENT_ORDER);
   } else if (key === 'items' && CURRENT_ORDER) {
     const chip = g('orderPriceChip');
-    if (chip) chip.textContent = CURRENT_ORDER.estimated_price ? `${CURRENT_ORDER.estimated_price}₽` : '?₽';
+    if (chip) chip.textContent = displayPrice(CURRENT_ORDER);
   }
   pop.classList.toggle('open', show);
   if (show) {
@@ -1041,16 +1031,20 @@ async function saveOrderEditClient() {
   if (!orderId) return;
   const status = g('orderEditStatus');
   const task = g('orderEditTaskInput').value.trim();
-  const bank = g('orderEditBankInput').value.trim();
-  const payment_method = g('orderEditPaymentInput').value;
-  const { items, total } = collectEditItems();
+  const bank = g('paymentPopover').classList.contains('open')?g('orderEditBankInput').value.trim():parseDescription(CURRENT_ORDER.description).bank;
+  const payment_method = g('paymentPopover').classList.contains('open')?g('orderEditPaymentInput').value:undefined;
+  const editingItems=g('itemsPopover').classList.contains('open');
+  const items=editingItems?collectEditItems().items:undefined;
+  const previous=parseDescription(CURRENT_ORDER.description).selected;
+  if(editingItems&&!editPriceSections?.length) return showStatus(status,'Не удалось загрузить прайс. Обнови страницу.', 'err');
   if (!task) {
     showStatus(status, 'Опиши задачу', 'err');
     return;
   }
   const parts = [task];
   if (bank) parts.push(`Банк: ${bank}`);
-  if (items.length) parts.push(`Выбрано: ${items.join(', ')}`);
+  const selected=editingItems?items.join(', '):previous;
+  if(selected)parts.push('Выбрано: '+selected);
   if (CURRENT_ORDER) {
     // прочие строки описания (не задача/банк/выбрано) не теряем при сохранении
     parseDescription(CURRENT_ORDER.description).fieldLines
@@ -1058,14 +1052,14 @@ async function saveOrderEditClient() {
       .forEach(([, label, value]) => parts.push(`${label}: ${value}`));
   }
   const description = parts.join('\n');
-  const estimated_price = total;
+
   const session = getSession();
   showStatus(status, 'Сохраняю...', 'info');
   try {
     const r = await fetch(`${API}/api/order/${orderId}/edit?session=${encodeURIComponent(session)}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ description, payment_method, estimated_price }),
+      body: JSON.stringify({ description, payment_method, items }),
     });
     if (!r.ok) { const err = await r.json().catch(()=>({})); throw new Error(err.error || 'Сервер отклонил (' + r.status + ')'); }
     closeAllPopovers();
@@ -1144,16 +1138,16 @@ function renderMessages(messages, attachments) {
     const atts = attMap[m.id] || [];
     const attHtml = atts.length ? '<div class="msg-attachments">' + atts.map(a => {
       if (isImageFile(a.filename, a.discord_url)) {
-        return `<a href="${a.discord_url}" target="_blank" class="msg-attachment-img"><img src="${a.discord_url}" alt="${a.filename || 'изображение'}" loading="lazy"></a>`;
+        return `<a href="${a.discord_url}" target="_blank" class="msg-attachment-img"><img src="${a.discord_url}" alt="изображение" loading="lazy"></a>`;
       }
-      return `<a href="${a.discord_url}" target="_blank" class="msg-attachment">${a.filename || 'файл'} ↓</a>`;
+      return `<a href="${a.discord_url}" target="_blank" class="msg-attachment">${escapeHtml(a.filename || 'файл')} ↓</a>`;
     }).join('') + '</div>' : '';
     const author = isAdmin ? (ADMIN_IDENTITY.name || 'Администратор') : isUser ? (currentUser && currentUser.username ? currentUser.username : 'Вы') : m.author;
     const rowClass = isUser ? 'user' : 'discord';
     const bubble = `<div class="msg msg-${rowClass}${enterClass}">
       <div class="msg-author">${escapeHtml(author)}</div>
       <div class="msg-text">${escapeHtml(m.content || '')}</div>
-      ${attHtml}
+      ${deliveryNote(m)}${attHtml}
       <div class="msg-time">${m.created_at ? m.created_at.slice(11, 19) : ''}</div>
     </div>`;
     const avatarHtml = isAdmin ? avatarFor(author, ADMIN_IDENTITY.avatar_url) : avatarFor(author);
@@ -1169,76 +1163,62 @@ function escapeHtml(t) {
   return d.innerHTML;
 }
 
-function startPolling() {
-  pollTimer = setInterval(async () => {
-    const session = getSession();
-    try {
-      const r = await fetch(`${API}/api/order/${orderId}/messages?session=${encodeURIComponent(session)}`);
-      if (!r.ok) return;
-      const d = await r.json();
-      const box = g('chatBox');
-      const oldCount = box.querySelectorAll('.msg').length;
-      if (d.messages && d.messages.length !== oldCount) {
-        const r2 = await fetch(`${API}/api/order/${orderId}?session=${encodeURIComponent(session)}`);
-        if (r2.ok) {
-          const d2 = await r2.json();
-          renderMessages(d2.messages || [], d2.attachments || []);
-        }
-      }
-    } catch(e) {}
-  }, 3000);
+function isClosed(o){return ['completed','cancelled','archived'].includes(o.status)}
+function displayPrice(o){
+  const value=o.final_price??o.estimated_price;
+  return value==null?'По договорённости':value+' ₽';
 }
-
-async function sendMsg() {
-  const input = g('msgInput');
-  const content = input.value.trim();
-  if (!content) return;
-
-  const session = getSession();
-  input.disabled = true;
-
-  try {
-    const r = await fetch(`${API}/api/order/${orderId}/message?session=${encodeURIComponent(session)}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ content }),
-    });
-    if (!r.ok) throw new Error('send failed');
-    input.value = '';
-    // Reload immediately
-    const r2 = await fetch(`${API}/api/order/${orderId}?session=${encodeURIComponent(session)}`);
-    if (r2.ok) {
-      const d = await r2.json();
-      renderMessages(d.messages || [], d.attachments || []);
+function updateChatState(o){
+  const closed=isClosed(o);
+  g('closeOrderBtn').style.display=closed?'none':'inline-flex';
+  document.querySelector('.order-panel-input').style.display=closed?'none':'flex';
+  g('chatNotice').textContent=closed?'Чат закрыт':!o.discord_channel_id?'Канал Discord не подключён. Сообщения сохраняются только на сайте.':'';
+}
+const historyView=chatHistory('chatBox',renderMessages,query=>
+  fetch(API+'/api/order/'+orderId+'?'+query,{headers:{'X-Session-Token':getSession()}}),
+  order=>{
+    if(!order||!CURRENT_ORDER)return;
+    if(['status','estimated_price','final_price','discord_channel_id','description','payment_method','category'].some(key=>order[key]!==CURRENT_ORDER[key])){
+      CURRENT_ORDER=order;
+      renderMeta(order);
+      updateChatState(order);
     }
-  } catch(e) {
-    console.error('send error:', e);
-  }
-  input.disabled = false;
-  input.focus();
+  });
+function startPolling(){
+  if(!pollTimer)pollTimer=setInterval(()=>{if(!document.hidden)historyView.refresh()},3000);
 }
-
-function uploadFile() {
-  const input = document.createElement('input');
-  input.type = 'file';
-  input.onchange = async () => {
-    const file = input.files[0];
-    if (!file) return;
-    if (file.size > 10 * 1024 * 1024) { alert('Файл слишком большой (макс 10MB)'); return; }
-    const session = getSession();
-    const formData = new FormData();
-    formData.append('order_id', orderId);
-    formData.append('file', file);
-    try {
-      await fetch(`${API}/api/order/upload?session=${encodeURIComponent(session)}`, {
-        method: 'POST', body: formData,
-      });
-      const r = await fetch(`${API}/api/order/${orderId}?session=${encodeURIComponent(session)}`);
-      if (r.ok) {
-        const d = await r.json();
-        renderMessages(d.messages || [], d.attachments || []);
-      }
-    } catch(e) { console.error('upload error:', e); }
+async function postChat(path,body,json=false){
+  const headers={'X-Session-Token':getSession()};
+  if(json)headers['Content-Type']='application/json';
+  const r=await fetch(API+'/api/order/'+path,{method:'POST',headers,body});
+  if(!r.ok){
+    const code=(await r.json().catch(()=>({}))).error;
+    throw Error(({no_discord_channel:'Канал Discord не подключён',order_closed:'Заказ закрыт',rate_limited:'Слишком много запросов. Попробуй позже',invalid_file_max_8mb:'Выбери файл до 8 МБ'})[code]||'Ошибка '+r.status);
+  }
+  await historyView.refresh();
+}
+async function sendMsg(){
+  const input=g('msgInput'),content=input.value.trim();
+  if(input.disabled||!content)return;
+  if(content.length>1700)return alert('Максимум 1700 символов. Раздели сообщение.');
+  input.disabled=true;
+  try{
+    await postChat(orderId+'/message',JSON.stringify({content}),true);
+    input.value='';
+  }catch(e){alert('Не удалось отправить сообщение. '+e.message)}
+  finally{input.disabled=false;input.focus()}
+}
+function uploadFile(){
+  const input=document.createElement('input');
+  input.type='file';
+  input.onchange=async()=>{
+    const file=input.files[0];
+    if(!file)return;
+    if(!file.size||file.size>8*1024*1024)return alert('Выбери непустой файл до 8 МБ');
+    const form=new FormData();
+    form.append('order_id',orderId);
+    form.append('file',file);
+    try{await postChat('upload',form)}catch(e){alert('Файл не загружен. '+e.message)}
   };
   input.click();
 }

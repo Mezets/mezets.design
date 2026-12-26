@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta name="referrer" content="no-referrer">
+<script src="../chat-history.js?v=1.4.9"></script>
 <script>
 /* MEZ Cloudflare: keep credentials out of URL; only rewrite fetch calls to our API. */
 (() => {
@@ -29,7 +30,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mezets — Админка</title>
   <link rel="icon" type="image/png" href="/mezets.design/favicon.png">
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -39,14 +40,12 @@
     ::-webkit-scrollbar-thumb { background: rgba(255,0,0,0.45); border-radius: 6px; }
 
     html, body {
-      font-family: 'Press Start 2P', monospace;
+      font-family: system-ui,sans-serif;
       background: #050000;
       min-height: 100vh;
-      color: rgba(255,200,200,0.85);
+      color: rgba(229,230,235,0.85);
       overflow-x: hidden;
     }
-
-    canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 
     .wrap {
       position: relative;
@@ -56,32 +55,18 @@
       padding: 48px 20px 80px;
     }
 
-    .logo {
-      font-size: 13px;
-      color: #ff2a2a;
-      letter-spacing: 2px;
-      margin-bottom: 6px;
-      text-shadow: 0 0 18px rgba(255,0,0,0.55);
-    }
-    .logo-sub {
-      font-size: 7px;
-      color: rgba(255,200,200,0.35);
-      letter-spacing: 1px;
-      margin-bottom: 40px;
-    }
-
     .card {
-      background: rgba(12,0,0,0.82);
+      background: #18191d;
       border: 1px solid rgba(255,0,0,0.22);
       border-radius: 18px;
       padding: 28px 24px;
       margin-bottom: 20px;
       backdrop-filter: blur(10px);
-      box-shadow: 0 0 40px rgba(255,0,0,0.06);
+      
     }
 
     .card-title {
-      font-size: 9px;
+      font-size:14px;
       color: #ff2a2a;
       letter-spacing: 1px;
       margin-bottom: 20px;
@@ -89,8 +74,8 @@
 
     label {
       display: block;
-      font-size: 7px;
-      color: rgba(255,200,200,0.45);
+      font-size:14px;
+      color: rgba(229,230,235,0.7);
       letter-spacing: 1px;
       margin-bottom: 7px;
     }
@@ -107,9 +92,9 @@
       border: 1px solid rgba(255,0,0,0.22);
       border-radius: 10px;
       padding: 12px 14px;
-      font-family: 'Press Start 2P', monospace;
-      font-size: 8px;
-      color: rgba(255,200,200,0.9);
+      font-family: system-ui,sans-serif;
+      font-size:14px;
+      color: rgba(229,230,235,0.9);
       outline: none;
       transition: border-color .2s, box-shadow .2s;
       margin-bottom: 18px;
@@ -117,7 +102,7 @@
     }
     input:focus, textarea:focus, select:focus {
       border-color: rgba(255,0,0,0.55);
-      box-shadow: 0 0 14px rgba(255,0,0,0.12);
+      
     }
     textarea { resize: vertical; min-height: 60px; }
     input[type="number"]::-webkit-outer-spin-button,
@@ -151,18 +136,18 @@
       border-top: none;
       border-radius: 0 0 10px 10px;
       padding: 10px 12px;
-      font-family: 'Press Start 2P', monospace;
-      font-size: 8px; color: rgba(255,200,200,0.9);
+      font-family: system-ui,sans-serif;
+      font-size:14px; color: rgba(229,230,235,0.9);
       line-height: 1.9;
       outline: none;
       margin-bottom: 18px;
     }
-    .rich-editor:focus { border-color: rgba(255,0,0,0.55); box-shadow: 0 0 14px rgba(255,0,0,0.1); }
+    .rich-editor:focus { border-color: rgba(255,0,0,0.55);  }
     .rich-editor .hi { color: #ffaaaa; }
     .rich-editor-wrap { margin-bottom: 0; }
     .rich-editor:empty:before {
       content: attr(placeholder);
-      color: rgba(255,200,200,0.25);
+      color: rgba(229,230,235,0.7);
       pointer-events: none;
     }
 
@@ -179,8 +164,8 @@
     .file-drop:hover, .file-drop.drag { border-color: rgba(255,0,0,0.7); background: rgba(255,0,0,0.04); }
     .file-drop input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
     .file-drop-icon { font-size: 22px; margin-bottom: 10px; }
-    .file-drop-label { font-size: 8px; color: rgba(255,200,200,0.5); line-height: 1.8; }
-    .file-drop-name { font-size: 8px; color: #ff4444; margin-top: 8px; line-height: 1.6; word-break: break-all; }
+    .file-drop-label { font-size:14px; color: rgba(229,230,235,0.7); line-height: 1.8; }
+    .file-drop-name { font-size:14px; color: #ff4444; margin-top: 8px; line-height: 1.6; word-break: break-all; }
 
     .preview-wrap {
       margin-bottom: 18px;
@@ -201,8 +186,8 @@
     .btn {
       width: 100%;
       padding: 16px 12px;
-      font-family: 'Press Start 2P', monospace;
-      font-size: 9px;
+      font-family: system-ui,sans-serif;
+      font-size:14px;
       line-height: 1.6;
       background: linear-gradient(135deg, rgba(255,0,0,0.18), rgba(180,0,0,0.1));
       border: 1px solid rgba(255,0,0,0.5);
@@ -212,17 +197,17 @@
       transition: .2s;
       letter-spacing: 1px;
     }
-    .btn:hover:not(:disabled) { background: rgba(255,0,0,0.22); box-shadow: 0 0 22px rgba(255,0,0,0.3); transform: translateY(-1px); }
+    .btn:hover:not(:disabled) { background: rgba(255,0,0,0.22);  transform: translateY(-1px); }
     .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
 
     .btn-sm {
       width: auto;
       padding: 8px 14px;
-      font-size: 7px;
+      font-size:14px;
       background: transparent;
       border-color: rgba(255,0,0,0.3);
     }
-    .btn-sm:hover:not(:disabled) { background: rgba(255,0,0,0.1); box-shadow: none; transform: none; }
+    .btn-sm:hover:not(:disabled) { background: rgba(255,0,0,0.1);  transform: none; }
 
     .progress-wrap {
       display: none;
@@ -242,17 +227,17 @@
       border-radius: 10px;
       width: 0%;
       transition: width .3s ease;
-      box-shadow: 0 0 10px rgba(255,0,0,0.4);
+      
     }
     .progress-label {
-      font-size: 7px;
-      color: rgba(255,200,200,0.55);
+      font-size:14px;
+      color: rgba(229,230,235,0.7);
       letter-spacing: 1px;
       line-height: 1.8;
     }
 
     .status {
-      font-size: 7px;
+      font-size:14px;
       line-height: 2;
       letter-spacing: 0.5px;
       margin-top: 14px;
@@ -262,7 +247,7 @@
     }
     .status.ok { color: rgba(100,255,100,0.85); background: rgba(0,255,0,0.06); border: 1px solid rgba(0,255,0,0.2); display: block; }
     .status.err { color: rgba(255,120,120,0.9); background: rgba(255,0,0,0.06); border: 1px solid rgba(255,0,0,0.25); display: block; }
-    .status.info { color: rgba(255,200,200,0.6); background: rgba(255,0,0,0.04); border: 1px solid rgba(255,0,0,0.15); display: block; }
+    .status.info { color: rgba(229,230,235,0.7); background: rgba(255,0,0,0.04); border: 1px solid rgba(255,0,0,0.15); display: block; }
 
     .token-row {
       display: flex;
@@ -297,8 +282,8 @@
       flex-shrink: 0;
     }
     .work-info { flex: 1; min-width: 0; }
-    .work-type { font-size: 7px; color: #ff4444; line-height: 1.7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .work-file { font-size: 6px; color: rgba(255,200,200,0.35); line-height: 1.6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .work-type { font-size:14px; color: #ff4444; line-height: 1.7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .work-file { font-size:12px; color: rgba(229,230,235,0.7); line-height: 1.6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .clickable-item { cursor: pointer; transition: .15s; }
     .clickable-item:hover { background: rgba(255,0,0,0.09); border-color: rgba(255,0,0,0.3); transform: translateY(-1px); }
@@ -307,13 +292,13 @@
 
     /* ── ВКЛАДКА БД: редактируемая таблица ── */
     .db-scroll { overflow-x: auto; max-width: 100%; }
-    .db-table { border-collapse: collapse; font-size: 9px; white-space: nowrap; }
+    .db-table { border-collapse: collapse; font-size:14px; white-space: nowrap; }
     .db-table th {
       position: sticky; top: 0;
       background: #1a0000; color: #ff6a6a;
       padding: 8px 10px; text-align: left;
       border: 1px solid rgba(255,0,0,0.25);
-      font-family: 'Press Start 2P', monospace; font-size: 8px;
+      font-family: system-ui,sans-serif; font-size:14px;
     }
     .db-table td {
       border: 1px solid rgba(255,0,0,0.12);
@@ -323,7 +308,7 @@
       width: 100%; min-width: 130px;
       background: transparent; border: 1px solid transparent;
       color: rgba(255,220,220,0.85);
-      font-family: 'Press Start 2P', monospace; font-size: 8px;
+      font-family: system-ui,sans-serif; font-size:14px;
       padding: 6px 8px; border-radius: 4px;
     }
     .db-table input.wide-field { min-width: 240px; }
@@ -336,7 +321,7 @@
     .db-row-actions { display: flex; gap: 4px; padding: 4px !important; }
     .db-row-actions button {
       font-size: 10px; padding: 6px 8px; border-radius: 6px; cursor: pointer;
-      border: 1px solid rgba(255,0,0,0.25); background: transparent; color: rgba(255,200,200,0.5);
+      border: 1px solid rgba(255,0,0,0.25); background: transparent; color: rgba(229,230,235,0.7);
     }
     .db-row-actions .save-btn { border-color: rgba(0,200,0,0.35); color: #55ff55; }
     .db-row-actions .del-btn { border-color: rgba(255,0,0,0.4); color: #ff4444; }
@@ -347,7 +332,7 @@
       width: 100%; display: flex; align-items: center; justify-content: space-between;
       padding: 12px 14px; background: rgba(0,0,0,0.3);
       border: 1px solid rgba(255,0,0,0.25); border-radius: 8px;
-      color: #fff; font-family: 'Press Start 2P', monospace; font-size: 9px;
+      color: #fff; font-family: system-ui,sans-serif; font-size:14px;
       cursor: pointer; transition: .15s; text-align: left;
     }
     .db-dropdown-btn:hover { border-color: rgba(255,0,0,0.5); background: rgba(255,0,0,0.06); }
@@ -357,7 +342,7 @@
     .db-dropdown-list {
       display: none; position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 50;
       background: #150000; border: 1px solid rgba(255,0,0,0.35); border-radius: 10px;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+      
       max-height: 280px; overflow-y: auto;
       animation: dbDropIn .15s ease;
     }
@@ -367,13 +352,13 @@
       display: flex; flex-direction: column; gap: 4px;
       padding: 12px 14px; cursor: pointer; transition: .15s;
       border-bottom: 1px solid rgba(255,0,0,0.1);
-      font-family: 'Press Start 2P', monospace;
+      font-family: system-ui,sans-serif;
     }
     .db-dropdown-item:last-child { border-bottom: none; }
     .db-dropdown-item:hover { background: rgba(255,0,0,0.1); }
     .db-dropdown-item.selected { background: rgba(255,0,0,0.15); }
-    .db-dropdown-item .name { font-size: 9px; color: #fff; }
-    .db-dropdown-item .meta { font-size: 7px; color: rgba(255,200,200,0.4); }
+    .db-dropdown-item .name { font-size:14px; color: #fff; }
+    .db-dropdown-item .meta { font-size:14px; color: rgba(229,230,235,0.7); }
 
     #userDetailOverlay {
       display: none; position: fixed; inset: 0; z-index: 99997;
@@ -383,7 +368,7 @@
     #userDetailOverlay .card { max-width: 420px; width: 100%; max-height: 82vh; overflow: auto; position: relative; }
     #userDetailClose {
       position: absolute; top: 14px; right: 14px; background: none; border: none;
-      color: rgba(255,200,200,0.5); font-size: 16px; cursor: pointer; line-height: 1;
+      color: rgba(229,230,235,0.7); font-size: 16px; cursor: pointer; line-height: 1;
     }
     #userDetailClose:hover { color: #ff4444; }
     .detail-row { font-size: 10px; color: rgba(255,210,210,0.65); line-height: 2; word-break: break-all; }
@@ -400,23 +385,23 @@
     .work-del:hover { color: #ff2a2a; background: rgba(255,0,0,0.1); }
     .work-new {
       flex-shrink: 0; padding: 6px 8px; margin-right: 8px; cursor: pointer;
-      font-size: 6px; letter-spacing: .5px; line-height: 1;
-      color: rgba(255,200,200,0.45); border: 1px solid rgba(255,0,0,0.22); border-radius: 8px;
+      font-size:12px; letter-spacing: .5px; line-height: 1;
+      color: rgba(229,230,235,0.7); border: 1px solid rgba(255,0,0,0.22); border-radius: 8px;
       transition: color .2s, background .2s, border-color .2s;
       user-select: none; white-space: nowrap;
     }
     .work-new:hover { color: #ff9b9b; border-color: rgba(255,0,0,0.5); }
-    .work-new.on { color: #fff; background: linear-gradient(135deg, #ff2a2a, #b00000); border-color: transparent; box-shadow: 0 0 12px rgba(255,0,0,0.45); }
+    .work-new.on { color: #fff; background: linear-gradient(135deg, #ff2a2a, #b00000); border-color: transparent;  }
     .work-new.busy { opacity: .5; pointer-events: none; }
     .work-actions { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; margin-right: 8px; }
     .work-actions .work-new, .work-actions .work-edit { margin: 0; text-align: center; }
     .work-edit {
-      padding: 6px 8px; cursor: pointer; font-size: 6px; letter-spacing: .5px; line-height: 1;
-      color: rgba(255,200,200,0.45); border: 1px solid rgba(255,0,0,0.22); border-radius: 8px;
+      padding: 6px 8px; cursor: pointer; font-size:12px; letter-spacing: .5px; line-height: 1;
+      color: rgba(229,230,235,0.7); border: 1px solid rgba(255,0,0,0.22); border-radius: 8px;
       transition: color .2s, border-color .2s; user-select: none; white-space: nowrap;
     }
     .work-edit:hover { color: #ff9b9b; border-color: rgba(255,0,0,0.5); }
-    .work-meta { font-size: 6px; color: #ff6b6b; line-height: 1.6; }
+    .work-meta { font-size:12px; color: #ff6b6b; line-height: 1.6; }
     .work-meta:empty { display: none; }
 
     .divider {
@@ -426,8 +411,8 @@
     }
 
     .hint {
-      font-size: 6px;
-      color: rgba(255,200,200,0.3);
+      font-size:12px;
+      color: rgba(229,230,235,0.7);
       line-height: 2;
       letter-spacing: 0.5px;
       margin-top: -12px;
@@ -436,7 +421,7 @@
 
     .badge {
       display: inline-block;
-      font-size: 6px;
+      font-size:12px;
       padding: 3px 8px;
       border-radius: 6px;
       background: rgba(255,0,0,0.12);
@@ -459,18 +444,18 @@
     .tab {
       flex: 1 1 112px;
       padding: 10px 6px;
-      font-family: 'Press Start 2P', monospace;
-      font-size: 7px;
+      font-family: system-ui,sans-serif;
+      font-size:14px;
       line-height: 1.6;
       border-radius: 10px;
       border: 1px solid rgba(255,0,0,0.2);
       background: transparent;
-      color: rgba(255,200,200,0.45);
+      color: rgba(229,230,235,0.7);
       cursor: pointer;
       transition: color .2s, border-color .2s, background .2s, transform .15s;
       letter-spacing: 0.5px;
     }
-    .tab:hover { color: rgba(255,200,200,0.75); border-color: rgba(255,0,0,0.35); }
+    .tab:hover { color: rgba(229,230,235,0.75); border-color: rgba(255,0,0,0.35); }
     .tab:active { transform: scale(.94); }
     .tab.active {
       border-color: rgba(255,0,0,0.55);
@@ -487,12 +472,12 @@
 
     .ban-tabs { display: flex; gap: 6px; margin-bottom: 16px; }
     .ban-tab {
-      flex: 1; padding: 8px 6px; font-family: 'Press Start 2P', monospace;
-      font-size: 8px; cursor: pointer; border: 1px solid rgba(255,0,0,0.15);
-      background: rgba(255,0,0,0.03); color: rgba(255,200,200,0.5);
+      flex: 1; padding: 8px 6px; font-family: system-ui,sans-serif;
+      font-size:14px; cursor: pointer; border: 1px solid rgba(255,0,0,0.15);
+      background: rgba(255,0,0,0.03); color: rgba(229,230,235,0.7);
       border-radius: 10px; transition: all .3s cubic-bezier(.16,1,.3,1);
     }
-    .ban-tab:hover { color: rgba(255,200,200,0.75); border-color: rgba(255,0,0,0.35); }
+    .ban-tab:hover { color: rgba(229,230,235,0.75); border-color: rgba(255,0,0,0.35); }
     .ban-tab:active { transform: scale(.94); }
     .ban-tab.active { border-color: rgba(255,0,0,0.55); color: #ff3b3b; background: rgba(255,0,0,0.08); }
 
@@ -516,25 +501,13 @@
     }
 
     .counter {
-      font-size: 7px;
-      color: rgba(255,200,200,0.35);
+      font-size:14px;
+      color: rgba(229,230,235,0.7);
       letter-spacing: 1px;
       margin-bottom: 16px;
     }
     .counter span { color: #ff4444; }
 
-    .fluff-wrap { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
-    .fluff { position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.2; }
-    .fluff-1 {
-      width: 500px; height: 500px; background: radial-gradient(circle, rgba(255,0,0,0.8), transparent 70%);
-      animation: moveFluff1 18s ease-in-out infinite;
-    }
-    .fluff-2 {
-      width: 300px; height: 300px; background: radial-gradient(circle, rgba(255,60,0,0.6), transparent 70%);
-      animation: moveFluff2 12s ease-in-out infinite; opacity: 0.12;
-    }
-    @keyframes moveFluff1 { 0% { transform: translate(5vw, 10vh); } 50% { transform: translate(55vw, 50vh); } 100% { transform: translate(5vw, 10vh); } }
-    @keyframes moveFluff2 { 0% { transform: translate(70vw, 70vh); } 50% { transform: translate(10vw, 40vh); } 100% { transform: translate(70vw, 70vh); } }
       @keyframes msgIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -588,7 +561,7 @@
       border: 1px solid rgba(255,0,0,0.3);
       border-radius: 12px;
       background: rgba(12,0,0,0.98);
-      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+      
       animation: orderChatModalIn .2s cubic-bezier(.22,.61,.36,1);
     }
     .price-popover.open { display: block; }
@@ -601,12 +574,12 @@
       border: 1px solid rgba(255,0,0,0.3);
       border-radius: 12px;
       background: rgba(12,0,0,0.98);
-      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+      
       animation: orderChatModalIn .2s cubic-bezier(.22,.61,.36,1);
     }
     .field-popover.open { display: block; }
     .field-popover label {
-      font-size: 6px; color: rgba(255,200,200,0.5);
+      font-size:12px; color: rgba(229,230,235,0.7);
       letter-spacing: 1px; text-transform: uppercase;
       display: block; margin-bottom: 4px;
     }
@@ -618,8 +591,8 @@
       gap: 8px;
     }
     .order-edit-hint {
-      font-size: 6px;
-      color: rgba(255,200,200,0.28);
+      font-size:12px;
+      color: rgba(229,230,235,0.7);
       line-height: 1.8;
       margin: -4px 0 10px;
     }
@@ -632,7 +605,7 @@
     }
     .order-edit-section .order-edit-hint { margin-bottom: 8px; }
     .order-edit-section-title {
-      font-size: 7px; color: rgba(255,150,150,0.7);
+      font-size:14px; color: rgba(255,150,150,0.7);
       letter-spacing: 1px; text-transform: uppercase;
       margin-bottom: 8px;
     }
@@ -640,13 +613,13 @@
       position: absolute; top: 0; right: 0; height: 100%; width: 320px; max-width: 88%;
       background: rgba(8,0,0,0.98); border-left: 1px solid rgba(255,0,0,0.25);
       transform: translateX(100%); transition: transform .28s cubic-bezier(.22,.61,.36,1);
-      z-index: 5; display: flex; flex-direction: column; box-shadow: -24px 0 50px rgba(0,0,0,0.45);
+      z-index: 5; display: flex; flex-direction: column; 
     }
     .custom-fields-panel.open { transform: translateX(0); }
     .custom-fields-panel-header {
       display: flex; justify-content: space-between; align-items: center;
       padding: 16px 18px; border-bottom: 1px solid rgba(255,0,0,0.15);
-      font-size: 8px; color: #ff5555; letter-spacing: 1px; flex-shrink: 0;
+      font-size:14px; color: #ff5555; letter-spacing: 1px; flex-shrink: 0;
     }
     .custom-fields-panel-body { padding: 16px 18px; overflow-y: auto; flex: 1; }
     .order-custom-row {
@@ -664,7 +637,7 @@
       width: 32px !important;
       min-width: 32px !important;
       padding: 8px !important;
-      font-size: 9px !important;
+      font-size:14px !important;
     }
     @media (max-width: 520px) {
       .order-price-tools { grid-template-columns: 1fr; }
@@ -679,7 +652,7 @@
     .order-item-cb {
       display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 8px;
       border: 1px solid rgba(255,0,0,0.13); background: rgba(255,0,0,0.03);
-      font-size: 7.5px; color: rgba(255,225,225,0.85); line-height: 1.6;
+      font-size:14px; color: rgba(255,225,225,0.85); line-height: 1.6;
       transition: border-color .2s, background .2s;
       width: 100%; min-width: 0; box-sizing: border-box;
     }
@@ -687,7 +660,7 @@
     .item-stepper { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .item-stepper-btn {
       width: 22px; height: 22px; padding: 0; box-sizing: border-box;
-      font-family: 'Press Start 2P', monospace; font-size: 10px; line-height: 1;
+      font-family: system-ui,sans-serif; font-size: 10px; line-height: 1;
       display: flex; align-items: center; justify-content: center;
       background: rgba(255,0,0,0.1); border: 1px solid rgba(255,0,0,0.25);
       border-radius: 5px; color: rgba(255,220,220,0.9); cursor: pointer;
@@ -697,7 +670,7 @@
     .item-stepper-btn:active { transform: scale(0.92); }
     .item-qty {
       width: 26px; height: 22px; padding: 0; box-sizing: border-box;
-      font-family: 'Press Start 2P', monospace; font-size: 8.5px; line-height: 22px;
+      font-family: system-ui,sans-serif; font-size:14px; line-height: 22px;
       text-align: center; background: transparent; border: none;
       color: rgba(255,220,220,0.9); outline: none; pointer-events: none;
     }
@@ -705,80 +678,80 @@
     @keyframes qtyPulse { 0% { transform: scale(1.35); color: #ff5555; } 100% { transform: scale(1); } }
     .order-edit-total {
       display: flex; justify-content: space-between; align-items: center;
-      font-size: 7px; color: rgba(255,200,200,0.7); margin: 4px 0 10px;
+      font-size:14px; color: rgba(229,230,235,0.7); margin: 4px 0 10px;
       padding: 7px 10px; border-radius: 8px; background: rgba(255,0,0,0.05);
       border: 1px solid rgba(255,0,0,0.15);
     }
-    .order-edit-total b { color: #ff5555; font-size: 9px; transition: transform .15s ease; }
+    .order-edit-total b { color: #ff5555; font-size:14px; transition: transform .15s ease; }
 
 
     .db-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
     .db-toolbar input { flex: 1; min-width: 200px; margin: 0; }
-    .db-info { font-size: 7px; line-height: 1.8; color: rgba(255,200,200,0.5); margin-bottom: 10px; min-height: 12px; }
+    .db-info { font-size:14px; line-height: 1.8; color: rgba(229,230,235,0.7); margin-bottom: 10px; min-height: 12px; }
     .db-table th.sortable { cursor: pointer; user-select: none; }
     .db-table th.sortable:hover { color: #ffb3b3; }
-    .th-tech { font-size: 6px; font-weight: normal; color: rgba(255,150,150,0.4); margin-top: 5px; }
+    .th-tech { font-size:12px; font-weight: normal; color: rgba(255,150,150,0.4); margin-top: 5px; }
     .db-table tbody tr:hover td { background: rgba(255,0,0,0.04); }
     .db-table tr.dirty td { background: rgba(255,170,0,0.1); }
-    .db-table tr.dirty .save-btn { box-shadow: 0 0 10px rgba(0,255,0,0.45); }
+    .db-table tr.dirty .save-btn {  }
     /* --- заказ в админке: позиции и поповеры --- */
-    .item-stepper input.item-qty[type="text"] { width: 26px; height: 22px; padding: 0; background: transparent; border: none; border-radius: 0; box-shadow: none; font-size: 8.5px; line-height: 22px; text-align: center; flex: 0 0 26px; }
+    .item-stepper input.item-qty[type="text"] { width: 26px; height: 22px; padding: 0; background: transparent; border: none; border-radius: 0;  font-size:14px; line-height: 22px; text-align: center; flex: 0 0 26px; }
     .order-item-cb > span { min-width: 0; overflow-wrap: anywhere; }
     .order-chat-col-main { border-right: none; }
     #itemsPopover { width: 360px; }
     .field-popover, .price-popover { max-height: min(70vh, 560px); overflow-y: auto; }
     #admItemsListBox { display: flex; flex-direction: column; gap: 6px; max-height: 280px; overflow-y: auto; padding-right: 4px; }
-    #statusChips .chip, #admItemsCats .chip { font-size: 7px; }
+    #statusChips .chip, #admItemsCats .chip { font-size:14px; }
     .pmiss { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; margin-top: 8px; border: 1px solid rgba(255,0,0,0.2); border-radius: 12px; }
-    .pmiss-name { flex: 1 1 200px; font-size: 8px; line-height: 1.7; color: #ff6b6b; overflow-wrap: anywhere; }
-    .pmiss-name small { display: block; font-size: 6.5px; color: rgba(255,200,200,0.45); }
+    .pmiss-name { flex: 1 1 200px; font-size:14px; line-height: 1.7; color: #ff6b6b; overflow-wrap: anywhere; }
+    .pmiss-name small { display: block; font-size:12px; color: rgba(229,230,235,0.7); }
     .pmiss input { flex: 1 1 200px; margin: 0; }
     .pmiss .chips { flex: 1 1 100%; margin: 0; }
-    .ptitle { font-size: 8px; color: #ffb3b3; margin: 14px 0 4px; line-height: 1.7; }
-    .pfail { font-size: 7px; color: rgba(255,200,200,0.6); line-height: 1.9; overflow-wrap: anywhere; }
+    .ptitle { font-size:14px; color: #ffb3b3; margin: 14px 0 4px; line-height: 1.7; }
+    .pfail { font-size:14px; color: rgba(229,230,235,0.7); line-height: 1.9; overflow-wrap: anywhere; }
     /* --- РАБОТЫ: сетка как на главной YouTube + чипы --- */
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px; }
     .chips:empty { display: none; }
     .chips-scroll { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; scrollbar-width: thin; }
     .chip {
-      flex-shrink: 0; font-family: inherit; font-size: 7px; line-height: 1; letter-spacing: .3px;
+      flex-shrink: 0; font-family: inherit; font-size:14px; line-height: 1; letter-spacing: .3px;
       padding: 8px 11px; border-radius: 999px; cursor: pointer; white-space: nowrap;
-      color: rgba(255,200,200,0.7); background: rgba(255,255,255,0.04);
+      color: rgba(229,230,235,0.7); background: rgba(255,255,255,0.04);
       border: 1px solid rgba(255,0,0,0.22);
       transition: background .2s, color .2s, border-color .2s;
     }
     .chip:hover { border-color: rgba(255,0,0,0.55); color: #ffb3b3; }
-    .chip.on { color: #fff; background: linear-gradient(135deg, #ff2a2a, #b00000); border-color: transparent; box-shadow: 0 0 12px rgba(255,0,0,0.4); }
+    .chip.on { color: #fff; background: linear-gradient(135deg, #ff2a2a, #b00000); border-color: transparent;  }
     label.check { display: flex; align-items: center; gap: 8px; margin-top: 10px; cursor: pointer; }
     label.check input { width: auto; margin: 0; }
     .works-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 22px 14px; }
-    .works-empty { font-size: 7px; color: rgba(255,200,200,0.3); line-height: 2; grid-column: 1 / -1; }
+    .works-empty { font-size:14px; color: rgba(229,230,235,0.7); line-height: 2; grid-column: 1 / -1; }
     .wcard { cursor: pointer; min-width: 0; }
     .wthumb { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #150000; border: 1px solid rgba(255,0,0,0.18); transition: border-color .2s, transform .25s cubic-bezier(.16,1,.3,1); }
     .wcard:hover .wthumb { border-color: rgba(255,0,0,0.55); transform: translateY(-2px); }
     .wthumb img, .wthumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .wtag { position: absolute; top: 7px; font-size: 6px; line-height: 1; padding: 5px 7px; border-radius: 7px; pointer-events: none; }
-    .wtag-new { left: 7px; background: linear-gradient(135deg, #ff2a2a, #b00000); color: #fff; box-shadow: 0 0 10px rgba(255,0,0,0.6); }
+    .wtag { position: absolute; top: 7px; font-size:12px; line-height: 1; padding: 5px 7px; border-radius: 7px; pointer-events: none; }
+    .wtag-new { left: 7px; background: linear-gradient(135deg, #ff2a2a, #b00000); color: #fff;  }
     .wtag-group { right: 7px; background: rgba(0,0,0,0.65); color: #ffd0d0; }
     .wmove { position: absolute; right: 6px; bottom: 6px; display: flex; gap: 4px; opacity: 0; transition: opacity .2s; }
     .wcard:hover .wmove { opacity: 1; }
-    .wmove b { font-weight: normal; font-size: 9px; line-height: 1; padding: 5px 7px; border-radius: 7px; background: rgba(0,0,0,0.7); color: #ffd0d0; border: 1px solid rgba(255,0,0,0.3); }
+    .wmove b { font-weight: normal; font-size:14px; line-height: 1; padding: 5px 7px; border-radius: 7px; background: rgba(0,0,0,0.7); color: #ffd0d0; border: 1px solid rgba(255,0,0,0.3); }
     .wmove b:hover { background: rgba(255,0,0,0.5); color: #fff; }
     .wbody { padding: 9px 2px 0; }
-    .wtitle { font-size: 8px; line-height: 1.6; color: #ff6b6b; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .wmeta { margin-top: 5px; font-size: 6.5px; line-height: 1.7; color: rgba(255,200,200,0.5); overflow-wrap: anywhere; }
-    .wfile { margin-top: 3px; font-size: 6px; color: rgba(255,200,200,0.28); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .wtitle { font-size:14px; line-height: 1.6; color: #ff6b6b; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .wmeta { margin-top: 5px; font-size:12px; line-height: 1.7; color: rgba(229,230,235,0.7); overflow-wrap: anywhere; }
+    .wfile { margin-top: 3px; font-size:12px; color: rgba(229,230,235,0.7); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .groups-view { display: flex; flex-direction: column; gap: 18px; }
     .gbox { border: 1px solid rgba(255,0,0,0.22); border-radius: 14px; padding: 14px; background: rgba(255,255,255,0.02); }
     .ghead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
-    .gname { font-size: 9px; color: #ff6b6b; line-height: 1.6; overflow-wrap: anywhere; }
-    .gcount { color: rgba(255,200,200,0.4); }
+    .gname { font-size:14px; color: #ff6b6b; line-height: 1.6; overflow-wrap: anywhere; }
+    .gcount { color: rgba(229,230,235,0.7); }
     .gbtns { display: flex; flex-wrap: wrap; gap: 6px; }
     .grow { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin; }
     .gmem { flex: 0 0 170px; min-width: 0; cursor: pointer; }
     .gmem .wthumb { border-radius: 10px; }
     .gctl { position: absolute; left: 6px; bottom: 6px; display: flex; gap: 4px; }
-    .gctl b { font-weight: normal; font-size: 9px; line-height: 1; padding: 5px 7px; border-radius: 7px; background: rgba(0,0,0,0.7); color: #ffd0d0; border: 1px solid rgba(255,0,0,0.3); cursor: pointer; }
+    .gctl b { font-weight: normal; font-size:14px; line-height: 1; padding: 5px 7px; border-radius: 7px; background: rgba(0,0,0,0.7); color: #ffd0d0; border: 1px solid rgba(255,0,0,0.3); cursor: pointer; }
     .gctl b:hover { background: rgba(255,0,0,0.5); color: #fff; }
     .gctl b.off { opacity: .25; pointer-events: none; }
     .picker-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); max-height: 52vh; overflow-y: auto; padding: 4px; }
@@ -790,48 +763,33 @@
     .rv-ph {display:grid;place-items:center;color:#ff9f9f;font-size:10px;}
     .rv-card img, .rv-ph { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: rgba(255,0,0,0.15); }
     .rv-body { min-width: 0; flex: 1; }
-    .rv-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 8px; color: #ff6b6b; }
-    .rv-stars { color: #ffcc00; font-size: 9px; letter-spacing: 1px; }
-    .rv-meta { font-size: 6.5px; line-height: 1.8; color: rgba(255,200,200,0.5); overflow-wrap: anywhere; }
-    .rv-comment { margin-top: 5px; font-size: 7.5px; line-height: 1.8; color: rgba(255,225,225,0.85); overflow-wrap: anywhere; white-space: pre-wrap; }
-    .rv-empty { font-size: 7px; line-height: 1.9; color: rgba(255,200,200,0.45); }
+    .rv-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size:14px; color: #ff6b6b; }
+    .rv-stars { color: #ffcc00; font-size:14px; letter-spacing: 1px; }
+    .rv-meta { font-size:12px; line-height: 1.8; color: rgba(229,230,235,0.7); overflow-wrap: anywhere; }
+    .rv-comment { margin-top: 5px; font-size:14px; line-height: 1.8; color: rgba(255,225,225,0.85); overflow-wrap: anywhere; white-space: pre-wrap; }
+    .rv-empty { font-size:14px; line-height: 1.9; color: rgba(229,230,235,0.7); }
     .rp-list { display: flex; flex-direction: column; gap: 8px; max-height: 58vh; overflow-y: auto; padding-right: 4px; }
     .rp-list .rv-card { cursor: pointer; transition: border-color .15s, background .15s; }
     .rp-list .rv-card:hover { border-color: rgba(255,0,0,0.6); background: rgba(255,0,0,0.07); }
-    .rv-tag { display: inline-block; font-size: 6px; padding: 3px 6px; border-radius: 6px; background: rgba(0,200,0,0.15); color: #7ee787; }
+    .rv-tag { display: inline-block; font-size:12px; padding: 3px 6px; border-radius: 6px; background: rgba(0,200,0,0.15); color: #7ee787; }
     .rv-tag.used { background: rgba(255,170,0,0.15); color: #ffcc66; }
     .wm-overlay { position: fixed; inset: 0; z-index: 6000; display: none; align-items: flex-start; justify-content: center; padding: 4vh 12px; overflow-y: auto; background: rgba(5,0,0,0.78); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
     .wm-overlay.open { display: flex; }
-    .wm { width: 100%; max-width: 520px; background: #0c0000; border: 1px solid rgba(255,0,0,0.3); border-radius: 16px; padding: 18px; box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 40px rgba(255,0,0,0.12); }
-    .wm-head { display: flex; justify-content: space-between; align-items: center; font-size: 9px; color: #ff6b6b; margin-bottom: 12px; }
-    .wm-x { cursor: pointer; padding: 4px 8px; color: rgba(255,200,200,0.5); }
+    .wm { width: 100%; max-width: 520px; background: #0c0000; border: 1px solid rgba(255,0,0,0.3); border-radius: 16px; padding: 18px;  }
+    .wm-head { display: flex; justify-content: space-between; align-items: center; font-size:14px; color: #ff6b6b; margin-bottom: 12px; }
+    .wm-x { cursor: pointer; padding: 4px 8px; color: rgba(229,230,235,0.7); }
     .wm-x:hover { color: #ff2a2a; }
     .wm-preview { aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #150000; border: 1px solid rgba(255,0,0,0.18); }
     .wm-preview img, .wm-preview video { width: 100%; height: 100%; object-fit: contain; display: block; }
-    .wm-file { font-size: 6px; color: rgba(255,200,200,0.3); margin: 6px 0 4px; overflow-wrap: anywhere; }
-    .wm-user { font-size: 7px; color: #7ee787; min-height: 0; margin-bottom: 4px; }
+    .wm-file { font-size:12px; color: rgba(229,230,235,0.7); margin: 6px 0 4px; overflow-wrap: anywhere; }
+    .wm-user { font-size:14px; color: #7ee787; min-height: 0; margin-bottom: 4px; }
     .wm-user:empty { display: none; }
-    .wm-status { font-size: 7px; line-height: 1.8; color: #ff6b6b; margin-top: 10px; white-space: pre-wrap; }
+    .wm-status { font-size:14px; line-height: 1.8; color: #ff6b6b; margin-top: 10px; white-space: pre-wrap; }
     .wm-status:empty { display: none; }
     .wm-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
     .wm-actions .btn { width: auto; flex: 1 1 auto; margin: 0; }
     .wm-danger { border-color: rgba(255,0,0,0.5) !important; color: #ff6b6b; }
 
-    /* --- custom cursor: точка + кольцо (только мышь) --- */
-    html.has-cursor, html.has-cursor * { cursor: none !important; }
-    html.has-cursor input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=button]):not([type=submit]):not([type=range]), html.has-cursor textarea { cursor: text !important; }
-    .cur-dot, .cur-ring {
-      position: fixed; left: 0; top: 0; z-index: 2147483647; pointer-events: none;
-      border-radius: 50%; opacity: 0; will-change: transform;
-      transition: opacity .2s ease, width .25s cubic-bezier(.16,1,.3,1), height .25s cubic-bezier(.16,1,.3,1), margin .25s cubic-bezier(.16,1,.3,1), background-color .2s ease, border-color .2s ease;
-    }
-    .cur-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: #ff2a2a; box-shadow: 0 0 10px rgba(255,42,42,0.9); }
-    .cur-ring { width: 32px; height: 32px; margin: -16px 0 0 -16px; border: 1.5px solid rgba(255,60,60,0.75); }
-    .cur-on .cur-dot, .cur-on .cur-ring { opacity: 1; }
-    .cur-hover .cur-ring { width: 54px; height: 54px; margin: -27px 0 0 -27px; background: rgba(255,40,40,0.12); border-color: rgba(255,110,110,0.95); }
-    .cur-hover .cur-dot { opacity: 0.35; }
-    .cur-down .cur-ring { width: 22px; height: 22px; margin: -11px 0 0 -11px; }
-    .cur-text .cur-dot, .cur-text .cur-ring { opacity: 0; }
   </style>
 <!-- mz-net-notice -->
 <script>
@@ -872,18 +830,18 @@
     st.textContent =
       '#mzNetNotice{position:fixed;right:14px;top:14px;z-index:2147482000;width:calc(100% - 28px);max-width:420px;' +
       'display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;' +
-      'background:rgba(12,0,0,.96);border:1px solid rgba(255,60,60,.4);box-shadow:0 0 40px rgba(255,0,0,.22),0 10px 40px rgba(0,0,0,.5);' +
-      'font-family:"Press Start 2P",monospace;color:rgba(255,225,225,.92);animation:mznIn .3s cubic-bezier(.22,.61,.36,1)}' +
+      'background:rgba(12,0,0,.96);border:1px solid rgba(255,60,60,.4);' +
+      'font-family:system-ui,sans-serif;color:rgba(255,225,225,.92);animation:mznIn .3s cubic-bezier(.22,.61,.36,1)}' +
       '#mzNetNotice[hidden]{display:none}' +
       '#mzNetNotice .mzn-icon{font-size:16px;line-height:1;flex-shrink:0;margin-top:2px}' +
       '#mzNetNotice .mzn-body{flex:1;min-width:0}' +
-      '#mzNetNotice .mzn-title{font-size:9px;line-height:1.7;color:#ff5555;letter-spacing:.5px;margin-bottom:6px}' +
-      '#mzNetNotice .mzn-text{font-size:7px;line-height:2;color:rgba(255,215,215,.8);overflow-wrap:anywhere}' +
+      '#mzNetNotice .mzn-title{font-size:14px;line-height:1.7;color:#ff5555;letter-spacing:.5px;margin-bottom:6px}' +
+      '#mzNetNotice .mzn-text{font-size:14px;line-height:2;color:rgba(255,215,215,.8);overflow-wrap:anywhere}' +
       '#mzNetNotice .mzn-actions{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}' +
       '#mzNetNotice button{font-family:inherit;cursor:pointer}' +
-      '#mzNetNotice .mzn-btn{font-size:7px;line-height:1;padding:9px 12px;border-radius:999px;color:#fff;border:0;' +
-      'background:linear-gradient(135deg,#ff2a2a,#b00000);box-shadow:0 0 12px rgba(255,0,0,.35)}' +
-      '#mzNetNotice .mzn-x{flex-shrink:0;background:none;border:0;color:rgba(255,200,200,.5);font-size:11px;line-height:1;padding:4px 6px}' +
+      '#mzNetNotice .mzn-btn{font-size:14px;line-height:1;padding:9px 12px;border-radius:999px;color:#fff;border:0;' +
+      'background:linear-gradient(135deg,#ff2a2a,#b00000);}' +
+      '#mzNetNotice .mzn-x{flex-shrink:0;background:none;border:0;color:rgba(229,230,235,0.7);font-size:11px;line-height:1;padding:4px 6px}' +
       '#mzNetNotice .mzn-x:hover{color:#ff2a2a}' +
       '@keyframes mznIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}' +
       '@media (prefers-reduced-motion:reduce){#mzNetNotice{animation:none}}';
@@ -987,42 +945,34 @@
   window.addEventListener('online', function () { if (shownKind === 'offline') hide(); });
 })();
 </script>
-<link rel="stylesheet" href="admin-theme.css?v=1.4.8">
+<link rel="stylesheet" href="admin-theme.css?v=1.4.9-ui">
 </head>
 <body>
 
-<canvas id="bg"></canvas>
-<div class="fluff-wrap">
-  <div class="fluff fluff-1"></div>
-  <div class="fluff fluff-2"></div>
-</div>
-
 <div class="wrap">
-  <div class="logo" style="display:flex;align-items:center;gap:14px"><img src="https://mezets.github.io/mezets.design/favicon.png" alt="" style="width:48px;height:48px;image-rendering:pixelated;flex-shrink:0"><span style="font-size:22px;letter-spacing:3px">Mezets</span></div>
-  <div class="logo-sub">ПАНЕЛЬ УПРАВЛЕНИЯ</div>
-
+  <header class="brand"><img src="../favicon.png" alt="" width="32" height="32"><strong>Mezets</strong><span>Панель управления</span></header>
   <div id="loginScreen">
     <div class="card">
-      <div class="card-title">🔑 ВХОД</div>
+      <div class="card-title">Вход</div>
 
-      <label>GitHub Personal Access Token</label>
+      <label for="tokenInput">Токен GitHub</label>
       <div class="token-row">
-        <input type="password" id="tokenInput" placeholder="ghp_xxxxxxxxxxxx">
-        <button class="btn btn-sm" onclick="showToken()">👁</button>
+        <input type="password" id="tokenInput" >
+        <button class="btn btn-sm" onclick="showToken()">Показать</button>
       </div>
 
-      <label>Репозиторий (owner/repo)</label>
+      <label for="repoInput">Репозиторий</label>
       <input type="text" id="repoInput" placeholder="Mezets/mezets.design" value="Mezets/mezets.design">
 
-      <label>Ветка</label>
+      <label for="branchInput">Ветка</label>
       <input type="text" id="branchInput" placeholder="main" value="main">
 
-      <div style="height:1px;background:rgba(255,0,0,0.1);margin:18px 0"></div>
+      
 
-      <label>Ключ администратора (ADMIN_TEST_KEY)</label>
+      <label for="gateAdminKeyInput">Ключ администратора</label>
       <div class="token-row">
-        <input type="password" id="gateAdminKeyInput" placeholder="admin key">
-        <button class="btn btn-sm" onclick="showGateAdminKey()">👁</button>
+        <input type="password" id="gateAdminKeyInput" >
+        <button class="btn btn-sm" onclick="showGateAdminKey()">Показать</button>
       </div>
 <button class="btn" onclick="login()">Войти</button>
       <div class="status" id="loginStatus"></div>
@@ -1031,29 +981,26 @@
 
   <div id="mainScreen">
 
-    <div style="display:flex;justify-content:flex-end;margin-bottom:8px">
-      <button class="btn btn-sm" onclick="logoutAdmin()" style="border-color:rgba(255,0,0,0.3);color:rgba(255,150,150,0.6)">🚪 Выйти</button>
-    </div>
-
+    <button class="btn btn-sm exit" onclick="logoutAdmin()">Выйти</button>
     <div class="tabs" id="tabsBar">
-      <button class="tab active" onclick="switchTab('analytics')">📊 СТАТИСТИКА</button>
-      <button class="tab" onclick="switchTab('upload')">📤 ЗАГРУЗИТЬ</button>
-      <button class="tab" onclick="switchTab('manage')">📋 РАБОТЫ</button>
-      <button class="tab" onclick="switchTab('prices')">💰 ЦЕНЫ</button>
-      <button class="tab" onclick="switchTab('rules')">📜 ПРАВИЛА</button>
-      <button class="tab" onclick="switchTab('users')">👤 ЮЗЕРЫ</button>
-      <button class="tab" onclick="switchTab('orders')">📦 ЗАКАЗЫ</button>
-      <button class="tab" onclick="switchTab('maint')">🛠️ ТЕХРАБОТЫ</button>
-      <button class="tab" onclick="switchTab('db')">🗄️ БД</button>
-      <button class="tab" onclick="switchTab('monitor')">🤖 БОТ</button>
-      <button class="tab" onclick="switchTab('audit')">🧾 ЖУРНАЛ</button>
-      <button class="tab" onclick="switchTab('backup')">💾 БЭКАП</button>
+      <button class="tab active" onclick="switchTab('analytics')">Статистика</button>
+      <button class="tab" onclick="switchTab('upload')">Загрузить работу</button>
+      <button class="tab" onclick="switchTab('manage')">Работы</button>
+      <button class="tab" onclick="switchTab('prices')">Цены</button>
+      <button class="tab" onclick="switchTab('rules')">Правила</button>
+      <button class="tab" onclick="switchTab('users')">Пользователи</button>
+      <button class="tab" onclick="switchTab('orders')">Заказы</button>
+      <button class="tab" onclick="switchTab('maint')">Техработы</button>
+      <button class="tab" onclick="switchTab('db')">База данных</button>
+      <button class="tab" onclick="switchTab('monitor')">Бот</button>
+      <button class="tab" onclick="switchTab('audit')">Журнал</button>
+      <button class="tab" onclick="switchTab('backup')">Резервные копии</button>
     </div>
 
     <div id="tabAnalytics" class="tab-panel active"><div id="analyticsMount"></div></div>
     <div id="tabUpload" class="tab-panel">
       <div class="card">
-        <div class="card-title">📁 НОВАЯ РАБОТА</div>
+        <div class="card-title">Новая работа</div>
 
         <label>Файл (PNG / JPG / GIF / MP4 до 50 MB)</label>
         <div class="file-drop" id="fileDrop">
@@ -1080,7 +1027,7 @@
         <div class="chips" id="upGroupChips"></div>
         <input type="text" id="workGroup" placeholder="Пусто = одиночная работа">
 
-        <label>Заказчик (необязательно)</label>
+        <label for="workUser">Заказчик (необязательно)</label>
         <input type="text" id="workUser" placeholder="Discord ID или начни вводить ник" autocomplete="off">
         <div class="chips" id="workUserChips"></div>
         <div class="wm-user" id="workUserInfo"></div>
@@ -1100,8 +1047,8 @@
 
     <div id="tabManage" class="tab-panel">
       <div class="card">
-        <div class="card-title">📋 ВСЕ РАБОТЫ <span class="badge" id="worksCount">0</span></div>
-<button class="btn btn-sm" onclick="cooldownClick(this,'works',loadWorks)" style="margin-bottom:16px">🔄 Обновить список</button>
+        <div class="card-title">Все работы <span class="badge" id="worksCount">0</span></div>
+<button class="btn btn-sm" onclick="cooldownClick(this,'works',loadWorks)" style="margin-bottom:16px">Обновить список</button>
         <div class="chips" id="worksView"></div>
         <div class="chips chips-scroll" id="worksChips"></div>
         <div id="worksGrid" class="works-grid">
@@ -1113,13 +1060,13 @@
 
     <div id="tabPrices" class="tab-panel">
       <div class="card">
-        <div class="card-title">РЕДАКТОР ЦЕН</div>
-<button class="btn btn-sm" onclick="cooldownClick(this,'prices',loadPrices)" style="margin-bottom:16px">Загрузить актуальные цены</button>
+        <div class="card-title">Редактор цен</div>
+<button class="btn btn-sm" onclick="cooldownClick(this,'prices',loadPrices)" style="margin-bottom:16px">Загрузить цены</button>
         <div id="pricesSections"></div>
 
         <div style="height:1px;background:rgba(255,0,0,0.1);margin:20px 0"></div>
 
-        <div class="card-title" style="font-size:8px;margin-bottom:14px">ДОБАВИТЬ ПОЗИЦИЮ</div>
+        <div class="card-title" style="font-size:14px;margin-bottom:14px">Добавить позицию</div>
         <label>Раздел</label>
         <select id="newItemSection">
           <option value="Базовое">Базовое</option>
@@ -1130,16 +1077,16 @@
           <option value="Форум">Форум</option>
           <option value="Боты">Боты</option>
         </select>
-        <label>Название</label>
+        <label for="newItemName">Название</label>
         <input type="text" id="newItemName" placeholder="Аватарка для сервера">
-        <label>Цена</label>
+        <label for="newItemPrice">Цена</label>
         <input type="text" id="newItemPrice" placeholder="300 или по договоренности">
         <button class="btn" style="margin-bottom:20px" onclick="addPriceItem()">Добавить позицию</button>
 
         <div style="height:1px;background:rgba(255,0,0,0.1);margin-bottom:20px"></div>
 
         <button class="btn" id="savePricesBtn" onclick="savePrices()" style="background:rgba(0,180,0,0.08);border-color:rgba(0,200,0,0.3);color:#55ff55">
-          СОХРАНИТЬ ВСЕ ИЗМЕНЕНИЯ
+          Сохранить изменения
         </button>
         <div class="status" id="pricesStatus"></div>
       </div>
@@ -1148,15 +1095,15 @@
 
     <div id="tabRules" class="tab-panel">
       <div class="card">
-        <div class="card-title">РЕДАКТОР ПРАВИЛ</div>
-<button class="btn btn-sm" onclick="cooldownClick(this,'rules',loadRules)" style="margin-bottom:16px">Загрузить актуальные правила</button>
+        <div class="card-title">Редактор правил</div>
+<button class="btn btn-sm" onclick="cooldownClick(this,'rules',loadRules)" style="margin-bottom:16px">Загрузить правила</button>
 
         <div id="rulesList"></div>
 
         <div style="height:1px;background:rgba(255,0,0,0.1);margin:20px 0"></div>
 
-        <div class="card-title" style="font-size:8px;margin-bottom:14px">ДОБАВИТЬ ПРАВИЛО</div>
-        <label>Заголовок</label>
+        <div class="card-title" style="font-size:14px;margin-bottom:14px">Добавить правило</div>
+        <label for="newRuleTitle">Заголовок</label>
         <input type="text" id="newRuleTitle" placeholder="Название правила">
         <label>Текст (выдели текст и нажми кнопку для подсветки)</label>
         <div class="rich-editor-wrap">
@@ -1180,7 +1127,7 @@
         <div style="height:1px;background:rgba(255,0,0,0.1);margin-bottom:20px"></div>
 
         <button class="btn" id="saveRulesBtn" onclick="saveRules()" style="background:rgba(0,180,0,0.08);border-color:rgba(0,200,0,0.3);color:#55ff55">
-          СОХРАНИТЬ ВСЕ ИЗМЕНЕНИЯ
+          Сохранить изменения
         </button>
         <div class="status" id="rulesStatus"></div>
       </div>
@@ -1189,16 +1136,16 @@
     <div id="tabUsers" class="tab-panel">
 
       <div class="card" id="usersGate" style="max-width:400px;margin-left:auto;margin-right:auto">
-        <div class="card-title">🔒 ДОСТУП К ЮЗЕРАМ</div>
-<label>API-ключ бэкенда (ADMIN_TEST_KEY)</label>
+        <div class="card-title">Доступ к пользователям</div>
+<label for="apiKeyInput">API-ключ бэкенда (ADMIN_TEST_KEY)</label>
         <div class="token-row">
           <input type="password" id="apiKeyInput" placeholder="admin key" onkeydown="if(event.key==='Enter')enterUsersGate()">
-          <button class="btn btn-sm" onclick="showApiKey()">👁</button>
+          <button class="btn btn-sm" onclick="showApiKey()">Показать</button>
         </div>
-<label>Мастер-ключ для бана (не сохраняется, вводить каждый раз)</label>
+<label for="masterKeyInput">Мастер-ключ для бана (не сохраняется, вводить каждый раз)</label>
         <div class="token-row">
           <input type="password" id="masterKeyInput" placeholder="master key" onkeydown="if(event.key==='Enter')enterUsersGate()">
-          <button class="btn btn-sm" onclick="showMasterKey()">👁</button>
+          <button class="btn btn-sm" onclick="showMasterKey()">Показать</button>
         </div>
 <button class="btn" onclick="enterUsersGate()">Войти</button>
         <div class="status" id="usersGateStatus"></div>
@@ -1206,65 +1153,65 @@
 
       <div class="users-grid" id="usersGridWrap" style="display:none">
       <div class="card">
-        <div class="card-title">👤 АВТОРИЗОВАННЫЕ <span class="badge" id="usersCount">0</span></div>
+        <div class="card-title">Пользователи с аккаунтом <span class="badge" id="usersCount">0</span></div>
 <input type="text" id="usersSearch" placeholder="Поиск: ник / Discord ID / IP / fingerprint" oninput="renderUsers()">
 
-        <button class="btn btn-sm" onclick="cooldownClick(this,'users',loadUsers)" style="margin-bottom:16px">🔄 Обновить список</button>
+        <button class="btn btn-sm" onclick="cooldownClick(this,'users',loadUsers)" style="margin-bottom:16px">Обновить список</button>
 
         <div id="usersList" class="works-list">
-          <div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Загрузка...</div>
+          <div style="font-size:14px;color:rgba(229,230,235,0.7);line-height:2">Загрузка...</div>
         </div>
         <div class="status" id="usersStatus"></div>
       </div>
 
       <div class="card">
-        <div class="card-title">🌐 НЕАВТОРИЗОВАННЫЕ <span class="badge" id="unauthCount">0</span></div>
+        <div class="card-title">Гости <span class="badge" id="unauthCount">0</span></div>
 <input type="text" id="unauthSearch" placeholder="Поиск: IP / страна / город" oninput="renderUnauthUsers()">
 
-        <button class="btn btn-sm" onclick="cooldownClick(this,'unauth',loadUnauthUsers)" style="margin-bottom:16px">🔄 Обновить список</button>
+        <button class="btn btn-sm" onclick="cooldownClick(this,'unauth',loadUnauthUsers)" style="margin-bottom:16px">Обновить список</button>
 
         <div id="unauthList" class="works-list">
-          <div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Загрузка...</div>
+          <div style="font-size:14px;color:rgba(229,230,235,0.7);line-height:2">Загрузка...</div>
         </div>
         <div class="status" id="unauthStatus"></div>
       </div>
 
       <div class="card">
-        <div class="card-title">🛡️ БАН</div>
+        <div class="card-title">Бан</div>
 
         <div class="ban-tabs">
-          <button class="ban-tab active" data-ban="ip" onclick="switchBanTab('ip')">🌐 Бан по IP</button>
-          <button class="ban-tab" data-ban="discord" onclick="switchBanTab('discord')">🎯 Бан по Discord ID</button>
+          <button class="ban-tab active" data-ban="ip" onclick="switchBanTab('ip')">Бан по IP</button>
+          <button class="ban-tab" data-ban="discord" onclick="switchBanTab('discord')">Бан по Discord ID</button>
         </div>
 
         <div id="banIpContent">
-          <label>IP-адрес</label>
+          <label for="banIpInput">IP-адрес</label>
           <input type="text" id="banIpInput" placeholder="например 192.168.1.1">
-          <label>Причина</label>
+          <label for="banIpReason">Причина</label>
           <input type="text" id="banIpReason" placeholder="Причина (необязательно)">
           <button class="btn" onclick="banIp()">Забанить IP</button>
 
           <div style="height:1px;background:rgba(255,0,0,0.1);margin:18px 0"></div>
 
-          <button class="btn btn-sm" onclick="cooldownClick(this,'bannedips',loadBannedIps)" style="margin-bottom:16px">🔄 Обновить список</button>
+          <button class="btn btn-sm" onclick="cooldownClick(this,'bannedips',loadBannedIps)" style="margin-bottom:16px">Обновить список</button>
           <div id="bannedIpsList" class="works-list">
-            <div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Список пуст или не загружен</div>
+            <div style="font-size:14px;color:rgba(229,230,235,0.7);line-height:2">Список пуст или не загружен</div>
           </div>
           <div class="status" id="bannedIpsStatus"></div>
         </div>
 
         <div id="banDiscordContent" style="display:none">
-          <label>Discord ID</label>
+          <label for="watchDiscordId">Discord ID</label>
           <input type="text" id="watchDiscordId" placeholder="например 582219322236338205">
-          <label>Причина</label>
+          <label for="watchReason">Причина</label>
           <input type="text" id="watchReason" placeholder="Причина (необязательно)">
           <button class="btn" onclick="addToWatchlist()">Добавить в стоп-лист</button>
 
           <div style="height:1px;background:rgba(255,0,0,0.1);margin:18px 0"></div>
 
-          <button class="btn btn-sm" onclick="cooldownClick(this,'watchlist',loadWatchlist)" style="margin-bottom:16px">🔄 Обновить стоп-лист</button>
+          <button class="btn btn-sm" onclick="cooldownClick(this,'watchlist',loadWatchlist)" style="margin-bottom:16px">Обновить стоп-лист</button>
           <div id="watchlistList" class="works-list">
-            <div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Список пуст или не загружен</div>
+            <div style="font-size:14px;color:rgba(229,230,235,0.7);line-height:2">Список пуст или не загружен</div>
           </div>
           <div class="status" id="watchlistStatus"></div>
         </div>
@@ -1274,108 +1221,109 @@
 
     <div id="userDetailOverlay" onclick="if(event.target===this) closeUserDetail()">
       <div class="card">
-        <button id="userDetailClose" onclick="closeUserDetail()">✕</button>
+        <button id="userDetailClose" onclick="closeUserDetail()" aria-label="Закрыть">×</button>
         <div id="userDetailBody"></div>
       </div>
     </div>
 <div id="tabOrders" class="tab-panel">
 
       <div class="card">
-        <div class="card-title">👑 ПРОФИЛЬ АДМИНА В ЧАТЕ</div>
-        <div style="font-size:6px;color:rgba(255,200,200,0.4);margin-bottom:10px;line-height:1.7">Имя и аватар, которые видят клиенты в чате заказа, когда отвечает администратор.</div>
-        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center">
-          <input type="text" id="adminIdentityName" placeholder="Администратор" style="flex:2;font-size:7px;min-width:120px">
-          <input type="text" id="adminIdentityAvatar" placeholder="Ссылка на аватар (необязательно)" style="flex:3;font-size:7px;min-width:160px">
-        </div>
-        <button class="btn btn-sm" onclick="saveAdminIdentity()" style="border-color:rgba(0,200,0,0.35);color:#55ff55">💾 Сохранить профиль</button>
-        <div class="status" id="adminIdentityStatus"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">📦 КАТЕГОРИИ ЗАКАЗОВ</div>
-        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
-          <input type="text" id="catNameInput" placeholder="Ключ (design)" style="flex:2;font-size:7px;min-width:100px">
-          <input type="text" id="catLabelInput" placeholder="Название (Дизайн)" style="flex:2;font-size:7px;min-width:100px">
-          <input type="text" id="catEmojiInput" placeholder="🎨" style="width:44px;flex-shrink:0;font-size:7px;text-align:center">
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn btn-sm" onclick="addCategory()" style="flex:1;border-color:rgba(0,200,0,0.35);color:#55ff55">➕ Добавить</button>
-          <button class="btn btn-sm" onclick="loadCategories()" style="width:auto">🔄 Обновить список</button>
-        </div>
-        <div id="categoriesList" class="works-list" style="margin-top:14px">
-          <div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Загрузка...</div>
-        </div>
-        <div class="status" id="catStatus"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">📋 ЗАКАЗЫ С САЙТА <span class="badge" id="ordersCount">0</span></div>
+        <div class="card-title">Заказы с сайта <span class="badge" id="ordersCount">0</span></div>
         <form id="orderFiltersForm" onsubmit="event.preventDefault();searchOrders()" style="margin-bottom:14px">
           <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
-            <label style="flex:1;min-width:170px;font-size:7px;line-height:1.6;color:rgba(255,200,200,.65)">КЛИЕНТ / ЗАКАЗ
-              <input type="search" id="orderSearchInput" placeholder="Ник, Discord ID, IP или № заказа" maxlength="100" style="width:100%;margin-top:5px;font-size:9px">
+            <label style="flex:1;min-width:170px;font-size:14px;line-height:1.6;color:rgba(229,230,235,0.7)">Клиент или заказ
+              <input type="search" id="orderSearchInput" placeholder="Ник, Discord ID, IP или № заказа" maxlength="100" style="width:100%;margin-top:5px;font-size:14px">
             </label>
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px">
-            <label style="font-size:7px;line-height:1.6;color:rgba(255,200,200,.65)">СТАТУС
-              <select id="orderFilterStatus" style="width:100%;margin-top:5px;font-size:9px">
+            <label style="font-size:14px;line-height:1.6;color:rgba(229,230,235,0.7)">Статус
+              <select id="orderFilterStatus" style="width:100%;margin-top:5px;font-size:14px">
                 <option value="">Все статусы</option><option value="new">Новый</option><option value="in_progress">В работе</option>
                 <option value="completed">Выполнен</option><option value="cancelled">Отменён</option><option value="archived">Архивирован</option>
               </select>
             </label>
-            <label style="font-size:7px;line-height:1.6;color:rgba(255,200,200,.65)">ОПЛАТА
-              <select id="orderFilterPayment" style="width:100%;margin-top:5px;font-size:9px">
+            <label style="font-size:14px;line-height:1.6;color:rgba(229,230,235,0.7)">Оплата
+              <select id="orderFilterPayment" style="width:100%;margin-top:5px;font-size:14px">
                 <option value="">Все способы</option><option value="sbp">СБП / Перевод</option><option value="card">Банковская карта</option>
                 <option value="steam_gift">Подарок Steam</option><option value="steam_topup">Баланс Steam</option>
                 <option value="none">Не указано</option><option value="other">Другой способ</option>
               </select>
             </label>
-            <label style="font-size:7px;line-height:1.6;color:rgba(255,200,200,.65)">С ДАТЫ (МСК)
-              <input type="date" id="orderFilterFrom" style="width:100%;margin-top:5px;font-size:9px;color-scheme:dark">
+            <label style="font-size:14px;line-height:1.6;color:rgba(229,230,235,0.7)">С даты (МСК)
+              <input type="date" id="orderFilterFrom" style="width:100%;margin-top:5px;font-size:14px;color-scheme:dark">
             </label>
-            <label style="font-size:7px;line-height:1.6;color:rgba(255,200,200,.65)">ПО ДАТУ (МСК)
-              <input type="date" id="orderFilterTo" style="width:100%;margin-top:5px;font-size:9px;color-scheme:dark">
+            <label style="font-size:14px;line-height:1.6;color:rgba(229,230,235,0.7)">По дату (МСК)
+              <input type="date" id="orderFilterTo" style="width:100%;margin-top:5px;font-size:14px;color-scheme:dark">
             </label>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button type="submit" class="btn btn-sm" style="width:auto;flex:1">Найти</button>
-            <button type="button" class="btn btn-sm" onclick="resetOrderFilters()" style="width:auto">Сбросить / Все</button>
+            <button type="button" class="btn btn-sm" onclick="resetOrderFilters()" style="width:auto">Сбросить</button>
           </div>
         </form>
         <div id="ordersList" class="works-list" style="max-height:400px;overflow-y:auto">
-          <div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2;text-align:center;padding:20px">Загрузка...</div>
-        </div>
+          </div>
         <div id="orderPagination" style="display:none;align-items:center;justify-content:space-between;margin-top:12px;gap:8px;flex-wrap:wrap">
           <button type="button" class="btn btn-sm" id="orderPrevPage" onclick="changeOrderPage(-1)" style="width:auto">← Назад</button>
-          <span id="orderPageInfo" style="font-size:9px;color:rgba(255,200,200,.65)" aria-live="polite"></span>
+          <span id="orderPageInfo" style="font-size:14px;color:rgba(229,230,235,0.7)" aria-live="polite"></span>
           <button type="button" class="btn btn-sm" id="orderNextPage" onclick="changeOrderPage(1)" style="width:auto">Вперёд →</button>
         </div>
         <div class="status" id="ordersSearchStatus" role="status" aria-live="polite"></div>
-        <div style="margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,0,0,0.15)">
-          <div style="font-size:7px;color:rgba(255,200,200,0.4);margin-bottom:8px">Номер следующего заказа</div>
+        
+      </div>
+
+<details class="settings"><summary>Настройки заказов</summary><div class="card numbering"><div style="margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,0,0,0.15)">
+          <div style="font-size:14px;color:rgba(229,230,235,0.7);margin-bottom:8px">Номер следующего заказа</div>
           <div style="display:flex;gap:8px">
-            <input type="number" id="nextOrderNumInput" placeholder="Например 1" min="1" style="flex:1;font-size:7px">
+            <input type="number" id="nextOrderNumInput" placeholder="Например 1" min="1" style="flex:1;font-size:14px">
             <button class="btn btn-sm" onclick="setNextOrderNumber()" style="width:auto;border-color:rgba(255,120,0,0.35);color:#ffaa55">Установить</button>
           </div>
           <div class="status" id="nextOrderNumStatus"></div>
+        </div></div>
+<div class="card">
+        <div class="card-title">Профиль админа в чате</div>
+        
+        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center">
+          <input type="text" id="adminIdentityName" placeholder="Администратор" style="flex:2;font-size:14px;min-width:120px">
+          <input type="text" id="adminIdentityAvatar" placeholder="Ссылка на аватар (необязательно)" style="flex:3;font-size:14px;min-width:160px">
         </div>
+        <button class="btn btn-sm" onclick="saveAdminIdentity()" style="border-color:rgba(0,200,0,0.35);color:#55ff55">Сохранить профиль</button>
+        <div class="status" id="adminIdentityStatus"></div>
       </div>
 
+      <div class="card">
+        <div class="card-title">Категории заказов</div>
+        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+          <input type="text" id="catNameInput" placeholder="Ключ (design)" style="flex:2;font-size:14px;min-width:100px">
+          <input type="text" id="catLabelInput" placeholder="Название (Дизайн)" style="flex:2;font-size:14px;min-width:100px">
+          <input type="text" id="catEmojiInput" placeholder="🎨" style="width:44px;flex-shrink:0;font-size:14px;text-align:center">
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-sm" onclick="addCategory()" style="flex:1;border-color:rgba(0,200,0,0.35);color:#55ff55">Добавить</button>
+          <button class="btn btn-sm" onclick="loadCategories()" style="width:auto">Обновить список</button>
+        </div>
+        <div id="categoriesList" class="works-list" style="margin-top:14px">
+          <div style="font-size:14px;color:rgba(229,230,235,0.7);line-height:2">Загрузка...</div>
+        </div>
+        <div class="status" id="catStatus"></div>
+      </div>
+
+      </details>
 <!-- Order chat modal -->
       <div id="orderChatOverlay" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(5,0,0,0.88);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px">
-        <div style="position:relative;background:rgba(12,0,0,0.95);border:1px solid rgba(255,0,0,0.25);border-radius:18px;max-width:960px;width:100%;height:85vh;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 0 60px rgba(255,0,0,0.15);overflow:hidden">
+        <div style="position:relative;background:rgba(12,0,0,0.95);border:1px solid rgba(255,0,0,0.25);border-radius:18px;max-width:960px;width:100%;height:85vh;max-height:85vh;display:flex;flex-direction:column;overflow:hidden">
           <div style="display:flex;align-items:center;justify-content:space-between;padding:18px 20px 12px;border-bottom:1px solid rgba(255,0,0,0.12);flex-shrink:0">
             <div style="position:relative">
               <div style="font-size:11px;color:#ff2a2a;letter-spacing:1px" id="chatOrderTitle">Заказ #—</div>
-              <div style="font-size:7px;color:rgba(255,200,200,0.4);margin-top:4px" id="chatOrderMeta"></div>
+              <div style="font-size:14px;color:rgba(229,230,235,0.7);margin-top:4px" id="chatOrderMeta"></div>
 
               <div id="pricePopover" class="price-popover">
-                <label>Цена, ₽</label>
+                <label for="orderEditPrice">Цена, ₽</label>
                 <input type="number" id="orderEditPrice" min="0" step="1" placeholder="Текущая цена">
                 <div class="order-edit-hint">Базовая цена заказа.</div>
 
                 <div class="order-edit-section" style="margin-top:10px">
-                  <div class="order-edit-section-title">🏷️ Выдать скидку</div>
+                  <div class="order-edit-section-title">Выдать скидку</div>
                   <div id="orderDiscountStatus" class="order-edit-hint" style="margin-top:0"></div>
                   <div class="order-price-tools">
                     <input type="number" id="discountPct" min="0" max="100" step="0.01" placeholder="Скидка, %" oninput="admPreviewDiscount()">
@@ -1390,7 +1338,7 @@
                 </div>
 
                 <div style="display:flex;gap:8px;margin-top:10px">
-                  <button class="btn btn-sm" onclick="saveOrderEdit()" style="flex:1;border-color:rgba(0,200,0,0.35);color:#55ff55">💾 Сохранить цену</button>
+                  <button class="btn btn-sm" onclick="saveOrderEdit()" style="flex:1;border-color:rgba(0,200,0,0.35);color:#55ff55">Сохранить цену</button>
                   <button class="btn btn-sm" onclick="togglePricePopover(false)" style="width:auto">Отмена</button>
                 </div>
                 <div class="status qe-status" id="orderEditStatus"></div>
@@ -1406,18 +1354,18 @@
                   <option value="other">Другое</option>
                 </select>
                 <div style="display:flex;gap:8px;margin-top:10px">
-                  <button class="btn btn-sm" onclick="saveOrderEdit()" style="flex:1;border-color:rgba(0,200,0,0.35);color:#55ff55">💾 Сохранить</button>
+                  <button class="btn btn-sm" onclick="saveOrderEdit()" style="flex:1;border-color:rgba(0,200,0,0.35);color:#55ff55">Сохранить</button>
                   <button class="btn btn-sm" onclick="toggleFieldPopover('category', false)" style="width:auto">Отмена</button>
                 </div>
                 <div class="status qe-status"></div>
               </div>
 
               <div id="typePopover" class="field-popover">
-                <label>Тип заказа</label>
+                <label for="orderEditType">Тип заказа</label>
                 <input type="text" id="orderEditType" list="orderTypeSuggestions" placeholder="Тип / оформление">
                 <datalist id="orderTypeSuggestions"></datalist>
                 <div style="display:flex;gap:8px;margin-top:10px">
-                  <button class="btn btn-sm" onclick="saveOrderEdit()" style="flex:1;border-color:rgba(0,200,0,0.35);color:#55ff55">💾 Сохранить</button>
+                  <button class="btn btn-sm" onclick="saveOrderEdit()" style="flex:1;border-color:rgba(0,200,0,0.35);color:#55ff55">Сохранить</button>
                   <button class="btn btn-sm" onclick="toggleFieldPopover('type', false)" style="width:auto">Отмена</button>
                 </div>
                 <div class="status qe-status"></div>
@@ -1441,7 +1389,7 @@
                   </select>
                 </div>
                 <div style="display:flex;gap:8px;margin-top:10px">
-                  <button class="btn btn-sm" onclick="saveOrderEdit()" style="flex:1;border-color:rgba(0,200,0,0.35);color:#55ff55">💾 Сохранить</button>
+                  <button class="btn btn-sm" onclick="saveOrderEdit()" style="flex:1;border-color:rgba(0,200,0,0.35);color:#55ff55">Сохранить</button>
                   <button class="btn btn-sm" onclick="toggleFieldPopover('payment', false)" style="width:auto">Отмена</button>
                 </div>
                 <div class="status qe-status"></div>
@@ -1451,7 +1399,7 @@
                 <label>Что нужно</label>
                 <textarea id="orderEditDescription" placeholder="Описание задачи..." style="min-height:80px"></textarea>
                 <div style="display:flex;gap:8px;margin-top:10px">
-                  <button class="btn btn-sm" onclick="saveOrderEdit()" style="flex:1;border-color:rgba(0,200,0,0.35);color:#55ff55">💾 Сохранить</button>
+                  <button class="btn btn-sm" onclick="saveOrderEdit()" style="flex:1;border-color:rgba(0,200,0,0.35);color:#55ff55">Сохранить</button>
                   <button class="btn btn-sm" onclick="toggleFieldPopover('task', false)" style="width:auto">Отмена</button>
                 </div>
                 <div class="status qe-status"></div>
@@ -1460,12 +1408,12 @@
               <div id="itemsPopover" class="field-popover">
                 <label>Выбранные позиции</label>
                 <div id="orderEditItemsBox" class="order-cat-carousel-wrap">
-                  <div style="font-size:6px;color:rgba(255,200,200,0.35)">Загружаю услуги...</div>
+                  <div style="font-size:12px;color:rgba(229,230,235,0.7)">Загружаю услуги...</div>
                 </div>
                 <div class="order-edit-total"><span>Итого по позициям</span><b id="orderEditItemsTotal">0 ₽</b></div>
                 <div class="order-edit-hint">Цену в поповере «₽» выше можно оставить синхронизированной с позициями или задать вручную.</div>
                 <div style="display:flex;gap:8px;margin-top:6px">
-                  <button class="btn btn-sm" onclick="saveOrderEdit()" style="flex:1;border-color:rgba(0,200,0,0.35);color:#55ff55">💾 Сохранить</button>
+                  <button class="btn btn-sm" onclick="saveOrderEdit()" style="flex:1;border-color:rgba(0,200,0,0.35);color:#55ff55">Сохранить</button>
                   <button class="btn btn-sm" onclick="toggleFieldPopover('items', false)" style="width:auto">Отмена</button>
                 </div>
                 <div class="status qe-status"></div>
@@ -1479,7 +1427,7 @@
             <div style="display:flex;gap:10px;align-items:center">
               <span onclick="toggleCustomFieldsPanel()" title="Дополнительные поля" style="cursor:pointer;font-size:14px;opacity:0.45;transition:opacity .2s" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.45">»</span>
               <span onclick="deleteOrderChat()" title="Удалить заказ" style="cursor:pointer;font-size:12px;opacity:0.4;transition:opacity .2s" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.4">🗑</span>
-              <button class="btn btn-sm" onclick="closeOrderChat()" style="width:auto;font-size:9px">✕</button>
+              <button class="btn btn-sm" onclick="closeOrderChat()" style="width:auto;font-size:14px" aria-label="Закрыть">×</button>
             </div>
           </div>
 
@@ -1487,9 +1435,9 @@
             <div class="order-chat-col-main">
               <div id="chatMessages" style="flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:8px;min-height:120px"></div>
               <div style="display:flex;gap:8px;padding:12px 20px 18px;border-top:1px solid rgba(255,0,0,0.12);flex-shrink:0">
-                <button class="btn btn-sm" onclick="adminUploadFile()" title="Прикрепить файл" style="width:auto;font-size:11px;flex-shrink:0">📎</button>
-                <input type="text" id="chatMsgInput" placeholder="Ответить..." style="flex:1;background:rgba(255,0,0,0.05);border:1px solid rgba(255,0,0,0.2);border-radius:10px;padding:12px 14px;font-family:'Press Start 2P',monospace;font-size:7px;color:rgba(255,220,220,0.9);outline:none;line-height:1.6" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();adminSendMsg()}">
-                <button class="btn btn-sm" onclick="adminSendMsg()" title="Отправить" style="width:auto;font-size:9px;flex-shrink:0;border-color:rgba(255,0,0,0.35)">Отправить →</button>
+                <button class="btn btn-sm" onclick="adminUploadFile()" title="Прикрепить файл" style="width:auto;font-size:11px;flex-shrink:0">Файл</button>
+                <input type="text" id="chatMsgInput" placeholder="Ответить..." style="flex:1;background:rgba(255,0,0,0.05);border:1px solid rgba(255,0,0,0.2);border-radius:10px;padding:12px 14px;font-family:system-ui,sans-serif;font-size:14px;color:rgba(255,220,220,0.9);outline:none;line-height:1.6" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();adminSendMsg()}">
+                <button class="btn btn-sm" onclick="adminSendMsg()" title="Отправить" style="width:auto;font-size:14px;flex-shrink:0;border-color:rgba(255,0,0,0.35)">Отправить →</button>
               </div>
             </div>
 
@@ -1497,44 +1445,44 @@
 
           <div id="customFieldsPanel" class="custom-fields-panel">
             <div class="custom-fields-panel-header">
-              <span>⚙️ Дополнительные поля</span>
+              <span>Дополнительные поля</span>
               <span onclick="toggleCustomFieldsPanel(false)" style="cursor:pointer;font-size:12px">✕</span>
             </div>
             <div class="custom-fields-panel-body">
               <div class="order-edit-hint" style="margin-top:0">Служебные поля заказа (не входят в основную форму). Изменения сохраняются вместе с кнопкой «Сохранить заказ» в редактировании.</div>
               <div id="orderCustomFields"></div>
-              <button class="btn btn-sm" type="button" onclick="addOrderCustomField()" style="width:auto">➕ Добавить поле</button>
+              <button class="btn btn-sm" type="button" onclick="addOrderCustomField()" style="width:auto">Добавить поле</button>
             </div>
           </div>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-title">💳 СПОСОБЫ ОПЛАТЫ</div>
+        <div class="card-title">Способы оплаты</div>
         <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
-          <input type="text" id="pmKeyInput" placeholder="Ключ (sbp)" style="flex:1;font-size:7px;min-width:80px">
-          <input type="text" id="pmLabelInput" placeholder="Название (СБП)" style="flex:1;font-size:7px;min-width:100px">
+          <input type="text" id="pmKeyInput" placeholder="Ключ (sbp)" style="flex:1;font-size:14px;min-width:80px">
+          <input type="text" id="pmLabelInput" placeholder="Название (СБП)" style="flex:1;font-size:14px;min-width:100px">
         </div>
-        <button class="btn btn-sm" onclick="addPaymentMethod()" style="margin-bottom:14px;border-color:rgba(0,200,0,0.35);color:#55ff55">➕ Добавить</button>
-        <div class="works-list" id="paymentMethodsList"><div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Загрузка...</div></div>
+        <button class="btn btn-sm" onclick="addPaymentMethod()" style="margin-bottom:14px;border-color:rgba(0,200,0,0.35);color:#55ff55">Добавить</button>
+        <div class="works-list" id="paymentMethodsList"><div style="font-size:14px;color:rgba(229,230,235,0.7);line-height:2">Загрузка...</div></div>
         <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
-          <button class="btn btn-sm" onclick="loadPaymentMethods()">🔄 Загрузить</button>
-          <button class="btn btn-sm" onclick="savePaymentMethods()" style="background:rgba(0,180,0,0.08);border-color:rgba(0,200,0,0.3);color:#55ff55">💾 Сохранить на GitHub</button>
+          <button class="btn btn-sm" onclick="loadPaymentMethods()">Загрузить</button>
+          <button class="btn btn-sm" onclick="savePaymentMethods()" style="background:rgba(0,180,0,0.08);border-color:rgba(0,200,0,0.3);color:#55ff55">Сохранить на GitHub</button>
         </div>
         <div class="status" id="pmStatus"></div>
       </div>
 
       <div class="card">
-        <div class="card-title">🎰 ВЫИГРЫШИ РУЛЕТКИ <span class="badge" id="winnersCount">—</span></div>
-        <button class="btn btn-sm" onclick="loadWinners()" style="margin-bottom:14px">🔄 Обновить список</button>
-        <div class="works-list" id="winnersList"><div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Загрузка...</div></div>
+        <div class="card-title">Выигрыши рулетки <span class="badge" id="winnersCount">—</span></div>
+        <button class="btn btn-sm" onclick="loadWinners()" style="margin-bottom:14px">Обновить список</button>
+        <div class="works-list" id="winnersList"><div style="font-size:14px;color:rgba(229,230,235,0.7);line-height:2">Загрузка...</div></div>
         <div class="status" id="winnersStatus"></div>
       </div>
 
       <div class="card">
-        <div class="card-title">🏷️ СКИДКИ РУЛЕТКИ <span class="badge" id="promoCodesCount">—</span></div>
+        <div class="card-title">Скидки рулетки <span class="badge" id="promoCodesCount">—</span></div>
         <div class="work-file">Скидка автоматически применяется к следующему заказу. Ручную скидку можно выдать в карточке конкретного заказа.</div>
-        <button class="btn btn-sm" onclick="loadPromoCodes()">↻ Обновить</button><div style="display:flex;gap:8px;margin:12px 0"><input type="text" id="resetWinnerId" placeholder="Discord ID для сброса" style="flex:1"><button class="btn btn-sm" onclick="resetWinner(document.getElementById('resetWinnerId').value.trim(),'')">Сбросить вращение</button></div>
+        <button class="btn btn-sm" onclick="loadPromoCodes()">Обновить</button><div style="display:flex;gap:8px;margin:12px 0"><input type="text" id="resetWinnerId" placeholder="Discord ID для сброса" style="flex:1"><button class="btn btn-sm" onclick="resetWinner(document.getElementById('resetWinnerId').value.trim(),'')">Сбросить вращение</button></div>
         <div class="works-list" id="promoCodesList"></div>
       </div>
 
@@ -1542,13 +1490,13 @@
 
     <div id="tabMaint" class="tab-panel">
       <div class="card">
-        <div class="card-title">🛠️ ТОСТ ТЕХ. НЕПОЛАДОК <span class="badge" id="maintOnBadge">—</span></div>
+        <div class="card-title">Уведомление о техработах <span class="badge" id="maintOnBadge">—</span></div>
 <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:18px">
           <input type="checkbox" id="maintOnChk" style="width:auto;margin:0;accent-color:#ff2a2a">
           <span>Показывать тост техработ на сайте</span>
         </label>
 
-        <label>Заголовок</label>
+        <label for="maintTitleInput">Заголовок</label>
         <input type="text" id="maintTitleInput" placeholder="Тех. неполадки">
 
         <label>Текст (выдели текст и нажми кнопку для подсветки)</label>
@@ -1565,12 +1513,12 @@
           <div class="rich-editor" id="maintMsgEditor" contenteditable="true" placeholder="Текст тоста..."></div>
         </div>
 
-        <button class="btn btn-sm" onclick="cooldownClick(this,'maint',loadMaintenance)" style="margin-bottom:16px">🔄 Загрузить текущий текст</button>
+        <button class="btn btn-sm" onclick="cooldownClick(this,'maint',loadMaintenance)" style="margin-bottom:16px">Загрузить текущий текст</button>
 
         <div style="height:1px;background:rgba(255,0,0,0.1);margin-bottom:20px"></div>
 
         <button class="btn" id="saveMaintBtn" onclick="saveMaintenance()" style="background:rgba(0,180,0,0.08);border-color:rgba(0,200,0,0.3);color:#55ff55">
-          СОХРАНИТЬ И ПРИМЕНИТЬ
+          Сохранить и применить
         </button>
         <div class="status" id="maintStatus"></div>
       </div>
@@ -1579,7 +1527,7 @@
     <!-- ВКЛАДКА: БД -->
     <div id="tabDb" class="tab-panel">
       <div class="card">
-        <div class="card-title">🗄️ БАЗА ДАННЫХ <span class="badge" id="dbRowCount">0</span></div>
+        <div class="card-title">База данных <span class="badge" id="dbRowCount">0</span></div>
 
         <label>Таблица</label>
         <div class="db-dropdown" id="dbDropdown">
@@ -1591,14 +1539,14 @@
         </div>
 
         <div style="display:flex;gap:8px;margin:14px 0">
-          <button class="btn btn-sm" onclick="cooldownClick(this,'dbtable',loadDbTable)" style="flex:1">🔄 Обновить</button>
-          <button type="button" class="btn btn-sm" onclick="document.getElementById('profilesCard').scrollIntoView({behavior:'smooth',block:'start'})" style="flex:1">👤 Профили Discord ↓</button>
-          <button class="btn btn-sm" id="dbAddRowButton" hidden onclick="toggleDbAddForm()" style="flex:1;border-color:rgba(0,200,0,0.35);color:#55ff55">➕ Добавить строку</button>
+          <button class="btn btn-sm" onclick="cooldownClick(this,'dbtable',loadDbTable)" style="flex:1">Обновить</button>
+          <button type="button" class="btn btn-sm" onclick="document.getElementById('profilesCard').scrollIntoView({behavior:'smooth',block:'start'})" style="flex:1">Профили Discord ↓</button>
+          <button class="btn btn-sm" id="dbAddRowButton" hidden onclick="toggleDbAddForm()" style="flex:1;border-color:rgba(0,200,0,0.35);color:#55ff55">Добавить строку</button>
         </div>
 
         <div style="background:rgba(88,101,242,0.05);border:1px solid rgba(88,101,242,0.25);border-radius:10px;padding:14px;margin-bottom:16px">
           <div style="display:flex;align-items:center;justify-content:space-between;cursor:pointer" onclick="toggleAvatarLookupBox()">
-            <span style="font-size:9px;color:#8ea1ff">🔎 Найти аватар в Discord (не привязано к конкретной строке)</span>
+            <span style="font-size:14px;color:#8ea1ff">Найти аватар в Discord (не привязано к конкретной строке)</span>
             <span id="avatarLookupCollapseArrow" style="color:#8ea1ff;transition:transform .2s">▾</span>
           </div>
           <div id="avatarLookupBody" style="margin-top:10px">
@@ -1606,7 +1554,7 @@
               <input type="text" id="avatarLookupQuery" placeholder="Ник или Discord ID" style="flex:1">
               <button class="btn btn-sm" onclick="standaloneAvatarLookup()" style="border-color:rgba(88,101,242,0.4);color:#8ea1ff">Найти</button>
             </div>
-            <div style="font-size:6.5px;color:rgba(200,210,255,0.4);line-height:1.7;margin-top:6px">Ищет по нику среди участников сервера, а если человек уже вышел — по последнему известному входу на сайт. Discord ID находит всегда, даже если человека нет ни там, ни там.</div>
+            <div style="font-size:12px;color:rgba(200,210,255,0.4);line-height:1.7;margin-top:6px">Ищет по нику среди участников сервера, а если человек уже вышел — по последнему известному входу на сайт. Discord ID находит всегда, даже если человека нет ни там, ни там.</div>
             <div id="avatarLookupResult" style="display:none;margin-top:12px;align-items:center;gap:12px">
               <img id="avatarLookupImg" style="width:48px;height:48px;border-radius:50%">
               <input type="text" id="avatarLookupUrl" readonly style="flex:1" onclick="this.select()">
@@ -1619,12 +1567,12 @@
         <div class="status" id="dbStatus"></div>
         <div class="db-toolbar" id="dbToolbar" style="display:none">
           <input type="text" id="dbSearch" placeholder="🔍 Поиск по таблице (ник, ID, текст…)" autocomplete="off">
-          <button class="btn btn-sm" id="dbSaveAll" type="button" style="display:none;width:auto;margin:0">💾 Сохранить все изменённые</button>
+          <button class="btn btn-sm" id="dbSaveAll" type="button" style="display:none;width:auto;margin:0">Сохранить все изменённые</button>
         </div>
-        <p id="dbEditHint" hidden style="font-size:7px;line-height:2;color:#d9a8a8;margin:10px 0">Ник, статус, категория, оплата, описание и цены редактируются прямо в таблице. В архиве также можно менять Discord ID и даты. После изменения нажми «Сохранить все изменённые» или кнопку сохранения строки. ID архива не выдаёт доступ к заказу.</p>
+        <p id="dbEditHint" hidden style="font-size:14px;line-height:2;color:#d9a8a8;margin:10px 0">Ник, статус, категория, оплата, описание и цены редактируются прямо в таблице. В архиве также можно менять Discord ID и даты. После изменения нажми «Сохранить все изменённые» или кнопку сохранения строки. ID архива не выдаёт доступ к заказу.</p>
         <div class="db-info" id="dbInfo"></div>
         <div id="dbTableWrap" class="db-scroll">
-          <div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Выбери таблицу выше</div>
+          <div style="font-size:14px;color:rgba(229,230,235,0.7);line-height:2">Выбери таблицу выше</div>
         </div>
         <div class="chips" id="dbPager" style="margin-top:12px"></div><button id="dbLoadMore" class="btn btn-sm" style="margin-top:8px;width:auto" hidden type="button" onclick="loadDbMore()">Загрузить ещё</button>
       </div>
@@ -1632,9 +1580,9 @@
       <div id="dataSearchMount"></div>
       <div id="profilesWrap">
       <div class="card" id="profilesCard">
-        <div class="card-title">🔄 ПРОФИЛИ DISCORD (ники и аватарки)</div>
+        <div class="card-title">Профили Discord</div>
         <div class="db-info">Бот заново достанет ник и аватарку по сохранённым ID: у пользователей, заказчиков, авторов отзывов, победителей рулетки и заказчиков работ. Ниже — записи без ID или аватарки, включая отзывы.</div>
-        <button class="btn" id="profilesRefreshBtn" type="button" style="width:auto">🔄 Обновить ники и аватарки</button>
+        <button class="btn" id="profilesRefreshBtn" type="button" style="width:auto">Обновить ники и аватарки</button>
         <div class="status" id="profilesStatus"></div>
         <div id="profilesFailed"></div>
         <div id="profilesMissing"></div><div id="profilesGaps"></div>
@@ -1649,7 +1597,7 @@
 
 <div class="wm-overlay" id="workModal">
   <div class="wm">
-    <div class="wm-head"><span>✏️ РАБОТА</span><span class="wm-x" id="wmClose">✕</span></div>
+    <div class="wm-head"><span>Работа</span><span class="wm-x" id="wmClose">✕</span></div>
     <div class="wm-preview" id="wmPreview"></div>
     <div class="wm-file" id="wmFile"></div>
 
@@ -1665,7 +1613,7 @@
     <div class="chips" id="wmGroupChips"></div>
     <input type="text" id="wmGroup" placeholder="Пусто = одиночная работа">
 
-    <label>Заказчик</label>
+    <label for="wmUser">Заказчик</label>
     <input type="text" id="wmUser" placeholder="Discord ID или начни вводить ник" autocomplete="off">
     <div class="chips" id="wmUserChips"></div>
     <div class="wm-user" id="wmUserInfo"></div>
@@ -1681,7 +1629,7 @@
 
     <div class="wm-status" id="wmStatus"></div>
     <div class="wm-actions">
-      <button class="btn btn-sm" id="wmUp" type="button">◀ Раньше</button>
+      <button class="btn btn-sm" id="wmUp" type="button">Раньше</button>
       <button class="btn btn-sm" id="wmDown" type="button">Позже ▶</button>
       <button class="btn btn-sm wm-danger" id="wmDelete" type="button">Удалить</button>
       <button class="btn btn-sm" id="wmSave" type="button">Сохранить</button>
@@ -1704,7 +1652,7 @@
 
 <div class="wm-overlay" id="reviewPicker" style="z-index:6200">
   <div class="wm" style="max-width:640px">
-    <div class="wm-head"><span>⭐ ВЫБРАТЬ ОТЗЫВ</span><span class="wm-x" id="rpClose">✕</span></div>
+    <div class="wm-head"><span>ВЫБРАТЬ ОТЗЫВ</span><span class="wm-x" id="rpClose">✕</span></div>
     <input type="text" id="rpSearch" placeholder="🔍 Поиск: автор, текст, тип заказа" autocomplete="off">
     <div class="db-info" id="rpInfo"></div>
     <div id="rpList" class="rp-list"></div>
@@ -1772,32 +1720,6 @@ function cooldownClick(btn, key, fn) {
 }
 let USERS = [];
 
-const canvas = document.getElementById('bg');
-const ctx    = canvas.getContext('2d');
-function resize() { canvas.width = innerWidth; canvas.height = innerHeight; }
-resize(); addEventListener('resize', resize);
-let dots = [];
-function initDots() {
-  dots = [];
-  const n = Math.round((innerWidth * innerHeight) / 12000);
-  for (let i = 0; i < n; i++) dots.push({
-    x: Math.random()*canvas.width, y: Math.random()*canvas.height,
-    r: Math.random()*1.2+0.3, dx:(Math.random()-.5)*.12, dy:(Math.random()-.5)*.12
-  });
-}
-initDots(); addEventListener('resize', initDots);
-(function animate() {
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  for (let d of dots) {
-    ctx.beginPath(); ctx.arc(d.x,d.y,d.r,0,Math.PI*2);
-    ctx.fillStyle='rgba(255,0,0,0.5)'; ctx.fill();
-    d.x+=d.dx; d.y+=d.dy;
-    if(d.x<0)d.x=canvas.width; if(d.x>canvas.width)d.x=0;
-    if(d.y<0)d.y=canvas.height; if(d.y>canvas.height)d.y=0;
-  }
-  requestAnimationFrame(animate);
-})();
-
 const fileDrop = document.getElementById('fileDrop');
 fileDrop.addEventListener('dragover', e => { e.preventDefault(); fileDrop.classList.add('drag'); });
 fileDrop.addEventListener('dragleave', () => fileDrop.classList.remove('drag'));
@@ -1833,21 +1755,25 @@ function onFileSelect(input) {
 function showToken() {
   const inp = document.getElementById('tokenInput');
   inp.type = inp.type === 'password' ? 'text' : 'password';
+  if(inp.nextElementSibling?.matches('button'))inp.nextElementSibling.textContent=inp.type==='password'?'Показать':'Скрыть';
 }
 
 function showApiKey() {
   const inp = document.getElementById('apiKeyInput');
   inp.type = inp.type === 'password' ? 'text' : 'password';
+  if(inp.nextElementSibling?.matches('button'))inp.nextElementSibling.textContent=inp.type==='password'?'Показать':'Скрыть';
 }
 
 function showMasterKey() {
   const inp = document.getElementById('masterKeyInput');
   inp.type = inp.type === 'password' ? 'text' : 'password';
+  if(inp.nextElementSibling?.matches('button'))inp.nextElementSibling.textContent=inp.type==='password'?'Показать':'Скрыть';
 }
 
 function showGateAdminKey() {
   const inp = document.getElementById('gateAdminKeyInput');
   inp.type = inp.type === 'password' ? 'text' : 'password';
+  if(inp.nextElementSibling?.matches('button'))inp.nextElementSibling.textContent=inp.type==='password'?'Показать':'Скрыть';
 }
 
 function enterUsersGate() {
@@ -1867,10 +1793,25 @@ function enterUsersGate() {
   loadBannedIps();
 }
 
+function saveAdminView(tab){
+  const u=new URL(location.href);
+  u.searchParams.set('tab',tab);
+  for(const key of ['status','payment','from','to']){
+    const value=tab==='orders'&&ORDER_FILTERS[key];
+    if(value)u.searchParams.set(key,value);
+    else u.searchParams.delete(key);
+  }
+  history.replaceState(null,'',u);
+}
 function switchTab(tab) {
   const order = ['analytics','upload','manage','prices','rules','users','orders','maint','db','monitor','audit','backup'];
+  if(!order.includes(tab))tab='analytics';
+  if(typeof history!=='undefined')saveAdminView(tab);
   const tabButtons = document.querySelectorAll('#tabsBar .tab');
-  tabButtons.forEach((t,i) => t.classList.toggle('active', order[i]===tab));
+  tabButtons.forEach((t,i) => {
+    t.classList.toggle('active',order[i]===tab);
+    t.setAttribute('aria-pressed',String(order[i]===tab));
+  });
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
   document.querySelector('.wrap').classList.add('wrap-wide');
@@ -1927,7 +1868,14 @@ async function login() {
 
     document.getElementById('loginScreen').style.display = 'none';
     document.getElementById('mainScreen').style.display = 'block';
-    switchTab('analytics');
+    const params=new URLSearchParams(location.search);
+    for(const [key,id] of Object.entries(ORDER_FILTER_IDS)){
+      if(key==='q'||!params.has(key))continue;
+      const field=document.getElementById(id);
+      field.value=params.get(key);
+      if(field.value)ORDER_FILTERS[key]=field.value;
+    }
+    switchTab(params.get('tab')||'analytics');
     showStatus(status, '', '');
   } catch(e) {
     showStatus(status, e.message, 'err');
@@ -2117,7 +2065,7 @@ let pricesFileSha = '';
 
 async function loadPrices() {
   const container = document.getElementById('pricesSections');
-  container.innerHTML = '<div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Загрузка...</div>';
+  container.innerHTML = '<div style="font-size:14px;color:rgba(229,230,235,0.7);line-height:2">Загрузка...</div>';
   showStatus(document.getElementById('pricesStatus'), '', '');
   try {
     const f = await getFile('prices/index.html');
@@ -2127,7 +2075,7 @@ async function loadPrices() {
     pricesData = parsePrices(rawHtml);
     renderPrices();
   } catch(e) {
-    container.innerHTML = '<div style="font-size:7px;color:rgba(255,100,100,0.7);line-height:2">Ошибка: ' + e.message + '</div>';
+    container.innerHTML = '<div style="font-size:14px;color:rgba(255,100,100,0.7);line-height:2">Ошибка: ' + e.message + '</div>';
   }
 }
 
@@ -2163,7 +2111,7 @@ function renderPrices() {
     secEl.style.cssText = 'margin-bottom:20px';
 
     const secLabel = document.createElement('div');
-    secLabel.style.cssText = 'font-size:8px;color:#ff2a2a;letter-spacing:1px;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid rgba(255,0,0,0.15)';
+    secLabel.style.cssText = 'font-size:14px;color:#ff2a2a;letter-spacing:1px;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid rgba(255,0,0,0.15)';
     secLabel.textContent = section;
     secEl.appendChild(secLabel);
 
@@ -2174,13 +2122,13 @@ function renderPrices() {
       const nameInp = document.createElement('input');
       nameInp.type = 'text';
       nameInp.value = name;
-      nameInp.style.cssText = 'flex:2;margin-bottom:0;font-size:7px;padding:8px 10px';
+      nameInp.style.cssText = 'flex:2;margin-bottom:0;font-size:14px;padding:8px 10px';
       nameInp.oninput = () => { pricesData[idx].name = nameInp.value; };
 
       const priceInp = document.createElement('input');
       priceInp.type = 'text';
       priceInp.value = price;
-      priceInp.style.cssText = 'flex:1;margin-bottom:0;font-size:7px;padding:8px 10px';
+      priceInp.style.cssText = 'flex:1;margin-bottom:0;font-size:14px;padding:8px 10px';
       priceInp.oninput = () => { pricesData[idx].price = priceInp.value; };
 
       const del = document.createElement('div');
@@ -2199,7 +2147,7 @@ function renderPrices() {
   });
 
   if (!pricesData.length) {
-    container.innerHTML = '<div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Нажми "Загрузить актуальные цены"</div>';
+    container.innerHTML = '<div style="font-size:14px;color:rgba(229,230,235,0.7);line-height:2">Нажми "Загрузить цены"</div>';
   }
 }
 
@@ -2310,7 +2258,7 @@ var paymentMethodsData = [];
 async function loadPaymentMethods() {
   const status = document.getElementById('pmStatus');
   const list = document.getElementById('paymentMethodsList');
-  list.innerHTML = '<div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Загрузка...</div>';
+  list.innerHTML = '<div style="font-size:14px;color:rgba(229,230,235,0.7);line-height:2">Загрузка...</div>';
   showStatus(status, '', '');
   try {
     const f = await getFile('common.js');
@@ -2322,13 +2270,13 @@ async function loadPaymentMethods() {
     renderPaymentMethods();
     showStatus(status, 'Загружено (' + paymentMethodsData.length + ' способов)', 'ok');
   } catch(e) {
-    list.innerHTML = '<div style="font-size:7px;color:rgba(255,150,150,0.5);line-height:2">' + escHtml(e.message) + '</div>';
+    list.innerHTML = '<div style="font-size:14px;color:rgba(255,150,150,0.5);line-height:2">' + escHtml(e.message) + '</div>';
   }
 }
 function renderPaymentMethods() {
   const list = document.getElementById('paymentMethodsList');
   if (!paymentMethodsData.length) {
-    list.innerHTML = '<div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2;padding:20px;text-align:center">Нет способов оплаты</div>';
+    list.innerHTML = '<div style="font-size:14px;color:rgba(229,230,235,0.7);line-height:2;padding:20px;text-align:center">Нет способов оплаты</div>';
     return;
   }
   list.innerHTML = paymentMethodsData.map(function(m, i) {
@@ -2337,8 +2285,8 @@ function renderPaymentMethods() {
         '<div class="work-type">' + escHtml(m.label || m.key) + '</div>' +
         '<div class="work-file">' + escHtml(m.key) + '</div>' +
       '</div>' +
-      '<input type="text" id="pmEdit_' + i + '" value="' + escHtml(m.label) + '" style="width:120px;font-size:7px;padding:6px 8px;border-radius:6px;background:rgba(255,0,0,0.04);border:1px solid rgba(255,0,0,0.13);color:rgba(255,220,220,0.8);font-family:inherit">' +
-      '<button class="btn btn-sm" onclick="deletePaymentMethod(' + i + ')" style="width:auto;border-color:rgba(255,0,0,0.4);color:#ff5555">✕</button>' +
+      '<input type="text" id="pmEdit_' + i + '" value="' + escHtml(m.label) + '" style="width:120px;font-size:14px;padding:6px 8px;border-radius:6px;background:rgba(255,0,0,0.04);border:1px solid rgba(255,0,0,0.13);color:rgba(255,220,220,0.8);font-family:inherit">' +
+      '<button class="btn btn-sm" onclick="deletePaymentMethod(' + i + ')" style="width:auto;border-color:rgba(255,0,0,0.4);color:#ff5555" aria-label="Закрыть">×</button>' +
     '</div>';
   }).join('');
 }
@@ -2390,7 +2338,7 @@ function winnerDialog({title,message,select=false,secret=false,textInput=false,v
  return new Promise(resolve=>{
   const previous=document.activeElement;
   const overlay=document.createElement('div');overlay.style.cssText='position:fixed;inset:0;display:grid;place-items:center;z-index:99999;background:rgba(0,0,0,0.78);backdrop-filter:blur(8px);padding:16px';
-  const panel=document.createElement('section');panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label',title);panel.style.cssText='width:min(440px,100%);box-sizing:border-box;padding:24px;border:1px solid rgba(255,60,60,.55);border-radius:18px;background:linear-gradient(145deg,#220606,#100505);box-shadow:0 0 42px rgba(255,30,30,.19);color:#fff;font-size:12px;line-height:1.55';
+  const panel=document.createElement('section');panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label',title);panel.style.cssText='width:min(440px,100%);box-sizing:border-box;padding:24px;border:1px solid rgba(255,60,60,.55);border-radius:18px;background:linear-gradient(145deg,#220606,#100505);color:#fff;font-size:12px;line-height:1.55';
   const h=document.createElement('h2');h.textContent=title;h.style.cssText='font-size:15px;color:#ff5555;margin:0 0 14px';
   const info=document.createElement('p');info.textContent=message;info.style.cssText='margin:0 0 16px;color:#dfbaba';
   panel.append(h,info);let input;
@@ -2448,7 +2396,7 @@ async function loadWinners() {
    const line=document.createElement('div');line.className='work-file';line.textContent=(w.win_date||'')+' · '+(live?({available:'активна',used:'использована',unknown:'проверка'}[w.state]||w.state):'архив');
    col.append(title,line);el.append(col);
    const actions=document.createElement('div');actions.style.cssText='display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end';
-   const button=(label,fn,disabled=false)=>{const b=document.createElement('button');b.className='btn btn-sm';b.style.cssText='width:auto;flex-shrink:0;font-size:7px';b.textContent=label;b.disabled=disabled;b.addEventListener('click',fn);actions.append(b);};
+   const button=(label,fn,disabled=false)=>{const b=document.createElement('button');b.className='btn btn-sm';b.style.cssText='width:auto;flex-shrink:0;font-size:14px';b.textContent=label;b.disabled=disabled;b.addEventListener('click',fn);actions.append(b);};
    if(live)button(w.announcement_status==='sent'?'✓ Отправлено':'↻ Переслать',()=>announceWinner(w.discord_id),w.announcement_status==='sent'||w.announcement_status==='sending');
    button('✎ Изменить',()=>winnerAction(w,true),live&&w.state!=='available');
    button('✕ Удалить',()=>winnerAction(w,false));
@@ -2538,7 +2486,7 @@ function rulesStatusEl() { return document.getElementById('rulesStatus'); }
 
 async function loadRules() {
   const container = document.getElementById('rulesList');
-  container.innerHTML = '<div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Загрузка...</div>';
+  container.innerHTML = '<div style="font-size:14px;color:rgba(229,230,235,0.7);line-height:2">Загрузка...</div>';
   showStatus(rulesStatusEl(), '', '');
   try {
     let backendErr = null;
@@ -2574,7 +2522,7 @@ async function loadRules() {
     showStatus(rulesStatusEl(), 'Бэкенд без обновления: правила читаются и сохраняются через GitHub (на сайте появятся через минуту-две)', 'info');
   } catch(e) {
     rulesLoaded = false;
-    container.innerHTML = '<div style="font-size:7px;color:rgba(255,100,100,0.7);line-height:2"></div>';
+    container.innerHTML = '<div style="font-size:14px;color:rgba(255,100,100,0.7);line-height:2"></div>';
     container.firstChild.textContent = 'Ошибка: ' + e.message;
   }
 }
@@ -2618,7 +2566,7 @@ async function saveRules() {
   const status = rulesStatusEl();
   const btn    = document.getElementById('saveRulesBtn');
   if (!rulesLoaded) {
-    showStatus(status, 'Сначала нажми «Загрузить актуальные правила», иначе можно затереть то, что уже на сайте', 'err');
+    showStatus(status, 'Сначала нажми «Загрузить правила», иначе можно затереть то, что уже на сайте', 'err');
     return;
   }
   if (!rulesData.length) {
@@ -2679,7 +2627,7 @@ function renderRules() {
   const container = document.getElementById('rulesList');
   container.innerHTML = '';
   if (!rulesData.length) {
-    container.innerHTML = '<div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Нажми "Загрузить актуальные правила"</div>';
+    container.innerHTML = '<div style="font-size:14px;color:rgba(229,230,235,0.7);line-height:2">Нажми "Загрузить правила"</div>';
     return;
   }
   rulesData.forEach((rule, idx) => {
@@ -2691,13 +2639,13 @@ function renderRules() {
     row1.style.cssText = 'display:flex;gap:8px;align-items:center;margin-bottom:8px';
 
     const numBadge = document.createElement('div');
-    numBadge.style.cssText = 'font-size:7px;color:rgba(255,80,80,0.5);flex-shrink:0;min-width:22px';
+    numBadge.style.cssText = 'font-size:14px;color:rgba(255,80,80,0.5);flex-shrink:0;min-width:22px';
     numBadge.textContent = String(idx+1).padStart(2,'0');
 
     const titleInp = document.createElement('input');
     titleInp.type = 'text';
     titleInp.value = rule.title;
-    titleInp.style.cssText = 'flex:1;margin-bottom:0;font-size:7px;padding:7px 10px';
+    titleInp.style.cssText = 'flex:1;margin-bottom:0;font-size:14px;padding:7px 10px';
     titleInp.oninput = () => { rulesData[idx].title = titleInp.value; };
 
     const impChk = document.createElement('input');
@@ -2739,7 +2687,7 @@ function renderRules() {
     editor.oninput = () => { rulesData[idx].text = editor.innerHTML; };
 
     const hint = document.createElement('div');
-    hint.style.cssText = 'font-size:6px;color:rgba(255,200,200,0.25);line-height:1.8;margin-top:4px';
+    hint.style.cssText = 'font-size:12px;color:rgba(229,230,235,0.7);line-height:1.8;margin-top:4px';
     hint.textContent = 'Выдели текст → нажми ★ hi для подсветки красным';
 
     wrap.appendChild(row1);
@@ -2819,7 +2767,7 @@ async function loadUsers() {
   apiKey = key;
   localStorage.setItem('mz_admin_key', key);
 
-  list.innerHTML = '<div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Загрузка...</div>';
+  list.innerHTML = '<div style="font-size:14px;color:rgba(229,230,235,0.7);line-height:2">Загрузка...</div>';
   showStatus(status, '', '');
 
   try {
@@ -2848,7 +2796,7 @@ function renderUsers() {
   document.getElementById('usersCount').textContent = USERS.length;
 
   if (!filtered.length) {
-    list.innerHTML = '<div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Нет данных</div>';
+    list.innerHTML = '<div style="font-size:14px;color:rgba(229,230,235,0.7);line-height:2">Нет данных</div>';
     return;
   }
 
@@ -2897,7 +2845,7 @@ async function loadUnauthUsers() {
   apiKey = key;
   localStorage.setItem('mz_admin_key', key);
 
-  list.innerHTML = '<div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Загрузка...</div>';
+  list.innerHTML = '<div style="font-size:14px;color:rgba(229,230,235,0.7);line-height:2">Загрузка...</div>';
   showStatus(status, '', '');
 
   try {
@@ -2927,7 +2875,7 @@ function renderUnauthUsers() {
   document.getElementById('unauthCount').textContent = UNAUTH_USERS.length;
 
   if (!filtered.length) {
-    list.innerHTML = '<div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Нет данных</div>';
+    list.innerHTML = '<div style="font-size:14px;color:rgba(229,230,235,0.7);line-height:2">Нет данных</div>';
     return;
   }
 
@@ -2976,7 +2924,7 @@ function closeUserDetail() {
 /* ── Редактор отзыва (правит само сообщение в Discord, не только БД) ── */
 async function showReviewEditor(messageId) {
   const body = document.getElementById('userDetailBody');
-  body.innerHTML = '<div style="font-size:9px;color:rgba(255,200,200,0.4)">Загружаю отзыв из Discord...</div>';
+  body.innerHTML = '<div style="font-size:14px;color:rgba(229,230,235,0.7)">Загружаю отзыв из Discord...</div>';
   document.getElementById('userDetailOverlay').style.display = 'flex';
 
   try {
@@ -2986,29 +2934,29 @@ async function showReviewEditor(messageId) {
     const r = await res.json();
 
     body.innerHTML = `
-      <div style="font-size:12px;color:#fff;font-weight:600;margin-bottom:14px">💬 Редактирование отзыва</div>
+      <div style="font-size:12px;color:#fff;font-weight:600;margin-bottom:14px">Редактирование отзыва</div>
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
         <img id="reviewAvatarPreview" src="${escHtml(r.avatar || '')}" style="width:44px;height:44px;border-radius:50%" onerror="this.style.visibility='hidden'">
         <input type="text" id="reviewAvatar" placeholder="URL аватара" value="${escHtml(r.avatar || '')}" oninput="document.getElementById('reviewAvatarPreview').src=this.value" style="flex:1">
         <button type="button" class="btn btn-sm" onclick="lookupReviewAvatar()" title="Найти аватар по имени автора на сервере">🔎</button>
       </div>
-      <label style="font-size:8px">Имя автора</label>
+      <label style="font-size:14px">Имя автора</label>
       <input type="text" id="reviewAuthor" value="${escHtml(r.author || '')}">
-      <label style="font-size:8px">Оценка (только 1-5, не количество)</label>
+      <label style="font-size:14px">Оценка (только 1-5, не количество)</label>
       <input type="text" id="reviewRating" inputmode="numeric" maxlength="1" placeholder="1-5" value="${escHtml(String(r.rating || ''))}" oninput="this.value=this.value.replace(/[^1-5]/g,'').slice(0,1)">
-      <label style="font-size:8px">Заказ №</label>
+      <label style="font-size:14px">Заказ №</label>
       <input type="text" id="reviewOrder" value="${escHtml(r.order || '')}">
-      <label style="font-size:8px">Вид оформления</label>
+      <label style="font-size:14px">Вид оформления</label>
       <input type="text" id="reviewOrderType" value="${escHtml(r.order_type || '')}">
-      <label style="font-size:8px">Способ оплаты</label>
+      <label style="font-size:14px">Способ оплаты</label>
       <input type="text" id="reviewPayment" value="${escHtml(r.payment || '')}">
-      <label style="font-size:8px">Комментарий</label>
-      <textarea id="reviewComment" rows="4" style="width:100%;padding:10px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,0,0,0.25);border-radius:8px;color:#fff;font-family:'Press Start 2P',monospace;font-size:8px;resize:vertical">${escHtml(r.comment || '')}</textarea>
-      <button class="btn" style="margin-top:16px" onclick="saveReviewEdit('${escHtml(String(messageId))}')">💾 Сохранить в Discord</button>
+      <label style="font-size:14px">Комментарий</label>
+      <textarea id="reviewComment" rows="4" style="width:100%;padding:10px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,0,0,0.25);border-radius:8px;color:#fff;font-family:system-ui,sans-serif;font-size:14px;resize:vertical">${escHtml(r.comment || '')}</textarea>
+      <button class="btn" style="margin-top:16px" onclick="saveReviewEdit('${escHtml(String(messageId))}')">Сохранить в Discord</button>
       <div class="detail-row" style="margin-top:8px;color:rgba(255,180,180,0.5)">Правка обновит само сообщение в канале отзывов — именно оттуда его тянет и сайт.</div>
     `;
   } catch(e) {
-    body.innerHTML = `<div style="font-size:9px;color:#ff6666">Ошибка: ${escHtml(e.message)}</div>`;
+    body.innerHTML = `<div style="font-size:14px;color:#ff6666">Ошибка: ${escHtml(e.message)}</div>`;
   }
 }
 
@@ -3061,7 +3009,7 @@ async function lookupReviewAvatar() {
 
 async function saveReviewEdit(messageId) {
   const masterKey = getMasterKey();
-  if (!masterKey) { alert('Введи мастер-ключ (поле на вкладке ЮЗЕРЫ)'); return; }
+  if (!masterKey) { alert('Введи мастер-ключ (поле на вкладке «Пользователи»)'); return; }
 
   const fields = {
     avatar:     document.getElementById('reviewAvatar').value.trim(),
@@ -3258,7 +3206,7 @@ async function loadWatchlist() {
   const list   = document.getElementById('watchlistList');
   if (!getAdminKey()) { showStatus(status, 'Введи API-ключ бэкенда выше', 'err'); return; }
 
-  list.innerHTML = '<div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Загрузка...</div>';
+  list.innerHTML = '<div style="font-size:14px;color:rgba(229,230,235,0.7);line-height:2">Загрузка...</div>';
   showStatus(status, '', '');
 
   try {
@@ -3278,7 +3226,7 @@ function renderWatchlist() {
   const list = document.getElementById('watchlistList');
 
   if (!WATCHLIST.length) {
-    list.innerHTML = '<div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Стоп-лист пуст</div>';
+    list.innerHTML = '<div style="font-size:14px;color:rgba(229,230,235,0.7);line-height:2">Стоп-лист пуст</div>';
     return;
   }
 
@@ -3325,7 +3273,7 @@ async function loadBannedIps() {
   const list   = document.getElementById('bannedIpsList');
   if (!getAdminKey()) { showStatus(status, 'Введи API-ключ бэкенда', 'err'); return; }
 
-  list.innerHTML = '<div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Загрузка...</div>';
+  list.innerHTML = '<div style="font-size:14px;color:rgba(229,230,235,0.7);line-height:2">Загрузка...</div>';
   showStatus(status, '', '');
 
   try {
@@ -3345,7 +3293,7 @@ function renderBannedIps() {
   const list = document.getElementById('bannedIpsList');
 
   if (!BANNED_IPS.length) {
-    list.innerHTML = '<div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Бан-лист пуст</div>';
+    list.innerHTML = '<div style="font-size:14px;color:rgba(229,230,235,0.7);line-height:2">Бан-лист пуст</div>';
     return;
   }
 
@@ -3402,7 +3350,7 @@ async function unbanIp(ip) {
 
 async function loadMaintenance() {
   const status = document.getElementById('maintStatus');
-  if (!getAdminKey()) { showStatus(status, 'Введи API-ключ бэкенда на вкладке ЮЗЕРЫ', 'err'); return; }
+  if (!getAdminKey()) { showStatus(status, 'Введи API-ключ бэкенда на вкладке «Пользователи»', 'err'); return; }
   showStatus(status, 'Загрузка...', 'info');
   try {
     const res = await fetch(`${BOT_API}/maintenance-status`);
@@ -3421,7 +3369,7 @@ async function loadMaintenance() {
 async function saveMaintenance() {
   const status = document.getElementById('maintStatus');
   const btn    = document.getElementById('saveMaintBtn');
-  if (!getAdminKey()) { showStatus(status, 'Введи API-ключ бэкенда на вкладке ЮЗЕРЫ', 'err'); return; }
+  if (!getAdminKey()) { showStatus(status, 'Введи API-ключ бэкенда на вкладке «Пользователи»', 'err'); return; }
 
   const on    = document.getElementById('maintOnChk').checked ? 1 : 0;
   const title = document.getElementById('maintTitleInput').value.trim();
@@ -3572,16 +3520,16 @@ async function loadDbTable(tableArg) {
   DB_EDITS = {};
 
   if (!table) {
-    wrap.innerHTML = '<div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Выбери таблицу выше</div>';
+    wrap.innerHTML = '<div style="font-size:14px;color:rgba(229,230,235,0.7);line-height:2">Выбери таблицу выше</div>';
     document.getElementById('dbRowCount').textContent = '0';
     document.getElementById('dbToolbar').style.display = 'none';
     document.getElementById('dbInfo').textContent = '';
     document.getElementById('dbPager').innerHTML = '';
     return;
   }
-  if (!getAdminKey()) { showStatus(status, 'Введи API-ключ на вкладке ЮЗЕРЫ', 'err'); return; }
+  if (!getAdminKey()) { showStatus(status, 'Введи API-ключ на вкладке «Пользователи»', 'err'); return; }
 
-  wrap.innerHTML = '<div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Загрузка...</div>';
+  wrap.innerHTML = '<div style="font-size:14px;color:rgba(229,230,235,0.7);line-height:2">Загрузка...</div>';
   showStatus(status, '', '');
 
   try {
@@ -3641,7 +3589,7 @@ function renderDbTable(rows) {
   const add=document.getElementById('dbAddRowButton');if(add)add.hidden=true;
 
   if (!DB_ROWS.length) {
-    wrap.innerHTML = '<div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Таблица пуста</div>';
+    wrap.innerHTML = '<div style="font-size:14px;color:rgba(229,230,235,0.7);line-height:2">Таблица пуста</div>';
     info.textContent = '';
     pager.innerHTML = '';
     return;
@@ -3695,7 +3643,7 @@ function renderDbTable(rows) {
     </td></tr>`;
   });
   html += '</tbody></table>';
-  wrap.innerHTML = idxs.length ? html : '<div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Ничего не найдено</div>';
+  wrap.innerHTML = idxs.length ? html : '<div style="font-size:14px;color:rgba(229,230,235,0.7);line-height:2">Ничего не найдено</div>';
 
   info.textContent = `Показано ${slice.length} из ${idxs.length}` + (idxs.length !== DB_ROWS.length ? ` (всего ${DB_ROWS.length})` : '');
   renderDbPager(pages);
@@ -3784,7 +3732,7 @@ function toggleDbAddForm() {
     const hint = DB_COL_HINTS[c] || '';
     const pkNote = c === DB_CURRENT_PK ? ' (можно оставить пустым — номер подставится сам)' : '';
     return `
-    <label style="font-size:8px">${escHtml(dbColLabel(DB_CURRENT_TABLE, c))}${pkNote}</label>
+    <label style="font-size:14px">${escHtml(dbColLabel(DB_CURRENT_TABLE, c))}${pkNote}</label>
     <input type="text" data-newcol="${escHtml(c)}" placeholder="${escHtml(hint || c)}">
   `;
   }).join('') + `<button class="btn btn-sm" onclick="createDbRow()" style="margin-top:8px">Создать строку</button>`;
@@ -3847,16 +3795,16 @@ async function loadCategories() {
     const data = await res.json();
     const list = document.getElementById('categoriesList');
     if (!data.categories || data.categories.length === 0) {
-      list.innerHTML = '<div style="font-size:7px;color:rgba(255,200,200,0.3);line-height:2">Нет категорий</div>';
+      list.innerHTML = '<div style="font-size:14px;color:rgba(229,230,235,0.7);line-height:2">Нет категорий</div>';
       return;
     }
     list.innerHTML = data.categories.map(c => `
       <div class="work-item" style="${c.is_active ? '' : 'opacity:0.5'}">
         <div style="flex:1;min-width:0">
-          <div class="work-type">${c.emoji || ''} ${escHtml(c.label)} <span style="color:rgba(255,200,200,0.3)">(${escHtml(c.name)})</span></div>
+          <div class="work-type">${c.emoji || ''} ${escHtml(c.label)} <span style="color:rgba(229,230,235,0.7)">(${escHtml(c.name)})</span></div>
         </div>
         <button class="btn btn-sm" onclick="toggleCategory(${c.id}, ${c.is_active ? 0 : 1})" style="width:auto;border-color:rgba(255,200,0,0.3);color:#ffcc00">${c.is_active ? 'Выкл' : 'Вкл'}</button>
-        <button class="btn btn-sm" onclick="deleteCategory(${c.id})" style="width:auto;border-color:rgba(255,0,0,0.4);color:#ff5555">✕</button>
+        <button class="btn btn-sm" onclick="deleteCategory(${c.id})" style="width:auto;border-color:rgba(255,0,0,0.4);color:#ff5555" aria-label="Закрыть">×</button>
       </div>
     `).join('');
     showStatus(status, 'Загружено', 'ok');
@@ -3940,12 +3888,14 @@ async function searchOrders() {
   }
   ORDER_FILTERS = values;
   ORDER_OFFSET = 0;
+  if(typeof history!=='undefined')saveAdminView('orders');
   await loadOrders();
 }
 async function resetOrderFilters() {
   for (const id of Object.values(ORDER_FILTER_IDS)) document.getElementById(id).value = '';
   ORDER_FILTERS = {};
   ORDER_OFFSET = 0;
+  if(typeof history!=='undefined')saveAdminView('orders');
   await loadOrders();
 }
 async function changeOrderPage(direction) {
@@ -3955,7 +3905,7 @@ async function changeOrderPage(direction) {
   await loadOrders();
 }
 function orderPager(total, offset, length) {
-  document.getElementById('orderPagination').style.display = total ? 'flex' : 'none';
+  document.getElementById('orderPagination').style.display = total > ORDERS_PAGE_SIZE ? 'flex' : 'none';
   document.getElementById('orderPageInfo').textContent = total ? (offset+1)+'–'+(offset+length)+' из '+total : '';
   document.getElementById('orderPrevPage').disabled = offset <= 0;
   document.getElementById('orderNextPage').disabled = offset+length >= total;
@@ -3998,7 +3948,7 @@ async function loadOrders() {
     if (badge) badge.textContent = String(ORDER_TOTAL);
     orderPager(ORDER_TOTAL, ORDER_OFFSET, rows.length);
     if (!rows.length) {
-      container.innerHTML = '<div style="font-size:7px;color:rgba(255,200,200,0.3);text-align:center;padding:20px">Нет заказов</div>';
+      container.innerHTML = '<div style="font-size:14px;color:rgba(229,230,235,0.7);text-align:center;padding:20px">Нет заказов</div>';
       showStatus(status,'Ничего не найдено','info');
       return;
     }
@@ -4011,27 +3961,28 @@ async function loadOrders() {
       var paymentLabel = ORDER_PAYMENT_LABELS[o.payment_method] || o.payment_method || 'Не указано';
       return '<div class="work-item" style="cursor:pointer" role="button" tabindex="0" onclick="openOrderChat(' + orderId + ')" onkeydown="if(event.key===&quot;Enter&quot;||event.key===&quot; &quot;){event.preventDefault();openOrderChat(' + orderId + ')}">' +
         '<div style="flex:1;min-width:0">' +
-          '<div class="work-type">#' + orderId + ' · ' + escHtml(catLabel) + '</div>' +
-          '<div class="work-file">' + escHtml(o.username || '—') + ' · <span class="' + statusClass + '">' + escHtml(label) + '</span> · ' + escHtml(orderTableDate(o.created_at)) + ' · ' + escHtml(o.final_price ?? o.estimated_price ?? '?') + '₽</div>' +
+          '<div class="work-type">#' + orderId + ' <span>' + escHtml(catLabel) + '</span>' + '</div>' +
+          '<div class="work-file order-summary"><strong>' + escHtml(o.username || '—') + '</strong><span class="' + statusClass + '">' + escHtml(label) + '</span><time>' + escHtml(orderTableDate(o.created_at)) + '</time><b>' + escHtml(o.final_price ?? o.estimated_price ?? '?') + ' ₽</b></div>' +
           '<div class="work-file">Оплата: ' + escHtml(paymentLabel) + '</div>' +
         '</div>' +
-        '<span style="color:rgba(255,150,150,0.4);font-size:9px">→</span>' +
+        '<span style="color:rgba(255,150,150,0.4);font-size:14px">→</span>' +
       '</div>';
     }).join('');
     container.scrollTop = 0;
-    showStatus(status,'Найдено заказов: '+ORDER_TOTAL,'ok');
+    showStatus(status,'','');
   } catch(e) {
     if (seq !== ORDER_SEARCH_SEQ) return;
     LAST_LOADED_ORDERS = [];
     ORDER_TOTAL = 0;
     if (badge) badge.textContent = '0';
     orderPager(0,0,0);
-    container.innerHTML = '<div style="font-size:7px;color:rgba(255,100,100,0.5);text-align:center;padding:20px">Ошибка: ' + escHtml(e.message) + '</div>';
-    showStatus(status,'Ошибка: '+e.message,'err');
+    container.innerHTML = '';
+    showStatus(status,e.message==='Failed to fetch'?'Не удалось загрузить заказы. Проверь подключение.':e.message,'err');
   }
 }
 
 async function openOrderChat(orderId) {
+  adminHistory.clear();
   ACTIVE_CHAT_ORDER_ID = orderId;
   admSeenMsgIds = new Set();
   var overlay = document.getElementById('orderChatOverlay');
@@ -4048,14 +3999,15 @@ async function openOrderChat(orderId) {
     var res = await adminFetch(BOT_API + '/admin/order/' + orderId);
     if (!res.ok) throw new Error('not found');
     var data = await res.json();
+    if(ACTIVE_CHAT_ORDER_ID!==orderId)return;
     var o = data.order || {};
     document.getElementById('chatOrderTitle').textContent = 'Заказ #' + o.id;
     var statusLabels = { 'new': 'Новый', 'in_progress': 'В работе', 'completed': 'Выполнен', 'cancelled': 'Отменён' };
     var categoryLabels = { 'design': 'Дизайн', 'discord_bot': 'Discord бот', 'telegram_bot': 'Telegram бот', 'website': 'Сайт', 'other': 'Другое' };
     var priceText = (o.estimated_price !== undefined && o.estimated_price !== null) ? o.estimated_price : '?';
     var meta =
-      '<span class="meta-trigger" data-pop="category" onclick="event.stopPropagation();toggleFieldPopover(\'category\')" title="Изменить категорию">📁 <span id="qeCategoryLabel">' + escHtml(categoryLabels[o.category] || o.category || '—') + '</span></span>' +
-      ' · <span class="meta-trigger" data-pop="type" onclick="event.stopPropagation();toggleFieldPopover(\'type\')" title="Изменить тип заказа">🏷 <span id="qeTypeLabel">Тип не указан</span></span>' +
+      '<span class="meta-trigger" data-pop="category" onclick="event.stopPropagation();toggleFieldPopover(\'category\')" title="Изменить категорию"><span id="qeCategoryLabel">' + escHtml(categoryLabels[o.category] || o.category || '—') + '</span></span>' +
+      ' · <span class="meta-trigger" data-pop="type" onclick="event.stopPropagation();toggleFieldPopover(\'type\')" title="Изменить тип заказа"><span id="qeTypeLabel">Тип не указан</span></span>' +
       ' · <span class="meta-trigger" data-pop="status" onclick="event.stopPropagation();toggleFieldPopover(\'status\')" title="Изменить статус">● <span id="qeStatusLabel">' + escHtml(statusLabels[o.status] || o.status) + '</span></span>' +
       ' · <span class="meta-trigger" data-pop="price" onclick="event.stopPropagation();togglePricePopover()" title="Изменить цену / выдать скидку">' + escHtml(String(priceText)) + '₽ ✎</span>' +
       ' · <span class="meta-trigger" data-pop="payment" onclick="event.stopPropagation();toggleFieldPopover(\'payment\')" title="Изменить способ оплаты и банк">💳 <span id="qePaymentLabel">—</span></span>' +
@@ -4066,9 +4018,9 @@ async function openOrderChat(orderId) {
     populateOrderEditor(o);
     CHAT_STATUS = o.status || 'new';
     renderStatusChips();
-    renderChatMessages(data.messages || [], data.attachments || []);
+    adminHistory.reset(data);
   } catch(e) {
-    document.getElementById('chatMessages').innerHTML = '<div style="font-size:8px;color:rgba(255,100,100,0.5);text-align:center;padding:40px">Не удалось загрузить чат</div>';
+    document.getElementById('chatMessages').innerHTML = '<div style="font-size:14px;color:rgba(255,100,100,0.5);text-align:center;padding:40px">Не удалось загрузить чат</div>';
   }
 
   // Start polling
@@ -4250,7 +4202,7 @@ function admRenderItemsPickerHTML(sections, selectedMap) {
   adminEditPriceSections = sections;
   admItemQuantities = Object.assign({}, selectedMap);
   if (!sections || sections.length === 0) {
-    return '<div style="font-size:7px;color:rgba(255,200,200,0.4)">Не удалось загрузить услуги</div>';
+    return '<div style="font-size:14px;color:rgba(229,230,235,0.7)">Не удалось загрузить услуги</div>';
   }
   let html = '<div class="chips" id="admItemsCats">';
   sections.forEach((sec, i) => {
@@ -4429,11 +4381,11 @@ function populateOrderEditor(o) {
   document.getElementById('orderCustomFields').innerHTML = '';
 
   const itemsBox = document.getElementById('orderEditItemsBox');
-  itemsBox.innerHTML = '<div style="font-size:6px;color:rgba(255,200,200,0.35)">Загружаю услуги...</div>';
+  itemsBox.innerHTML = '<div style="font-size:12px;color:rgba(229,230,235,0.7)">Загружаю услуги...</div>';
   admLoadPriceSections().then(sections => {
     const selectedMap = admParseSelectedItems(parsed.selected);
     itemsBox.innerHTML = admRenderItemsPickerHTML(sections, selectedMap) +
-      '<div style="text-align:right;margin-top:4px"><a href="javascript:void(0)" onclick="admApplyItemsTotalToPrice()" style="font-size:6px;color:rgba(255,150,150,0.6);text-decoration:underline">↦ применить сумму позиций к цене</a></div>';
+      '<div style="text-align:right;margin-top:4px"><a href="javascript:void(0)" onclick="admApplyItemsTotalToPrice()" style="font-size:12px;color:rgba(255,150,150,0.6);text-decoration:underline">↦ применить сумму позиций к цене</a></div>';
     admRenderItemsList();
     admUpdateItemsTotal();
   });
@@ -4466,10 +4418,10 @@ function addOrderCustomField(key, value) {
   row.innerHTML =
     '<div style="flex:0 0 38%;min-width:0">' +
       '<input class="custom-key" type="text" placeholder="Поле" value="' + escHtml(key || '') + '">' +
-      (friendly ? '<div style="font-size:5px;color:rgba(255,200,200,0.3);margin-top:2px;padding-left:2px">' + escHtml(friendly) + '</div>' : '') +
+      (friendly ? '<div style="font-size:12px;color:rgba(229,230,235,0.7);margin-top:2px;padding-left:2px">' + escHtml(friendly) + '</div>' : '') +
     '</div>' +
     '<input class="custom-value" type="text" placeholder="Значение" value="' + escHtml(value === undefined || value === null ? '' : String(value)) + '">' +
-    '<button class="btn btn-sm order-custom-remove" type="button" title="Удалить поле">✕</button>';
+    '<button class="btn btn-sm order-custom-remove" type="button" title="Удалить поле" aria-label="Закрыть">×</button>';
   row.querySelector('.order-custom-remove').onclick = function(){ row.remove(); };
   box.appendChild(row);
 }
@@ -4576,7 +4528,7 @@ async function saveOrderEdit() {
     // системные сообщения об изменениях (что добавили/убрали/цена) в чат заказа.
     const editRes = await adminFetch(BOT_API + '/admin/order/' + ACTIVE_CHAT_ORDER_ID + '/edit', {
       method: 'POST',
-      body: { description: descriptionValue, payment_method: paymentValue, estimated_price: newPrice }
+      body: { description: descriptionValue, payment_method: paymentValue, items, estimated_price: newPrice===ACTIVE_ORDER_DATA.estimated_price?null:newPrice }
     });
     if (editRes.status === 403) throw new Error('Неверный ключ администратора');
     if (!editRes.ok) {
@@ -4608,6 +4560,7 @@ async function saveOrderEdit() {
 }
 
 function closeOrderChat() {
+  adminHistory.clear();
   ACTIVE_CHAT_ORDER_ID = null;
   document.getElementById('orderChatOverlay').style.display = 'none';
   closeAllPopovers();
@@ -4660,14 +4613,17 @@ async function setNextOrderNumber() {
   }
 }
 
-async function pollChatMessages() {
-  if (!ACTIVE_CHAT_ORDER_ID) return;
-  try {
-    var res = await adminFetch(BOT_API + '/admin/order/' + ACTIVE_CHAT_ORDER_ID);
-    if (!res.ok) return;
-    var data = await res.json();
-    renderChatMessages(data.messages || [], data.attachments || []);
-  } catch(e) {}
+const adminHistory=chatHistory('chatMessages',renderChatMessages,query=>
+  adminFetch(BOT_API+'/admin/order/'+ACTIVE_CHAT_ORDER_ID+'?'+query),o=>{
+    if(o&&o.status!==CHAT_STATUS){
+      CHAT_STATUS=o.status;
+      const label=document.getElementById('qeStatusLabel');
+      if(label)label.textContent=CHAT_STATUS_LABELS[o.status]||o.status;
+      renderStatusChips();
+    }
+  });
+async function pollChatMessages(){
+  if(ACTIVE_CHAT_ORDER_ID&&!document.hidden)await adminHistory.refresh();
 }
 
 let admSeenMsgIds = new Set();
@@ -4683,7 +4639,7 @@ function avatarFor(name, avatarUrl) {
   let sum = 0;
   for (let i = 0; i < n.length; i++) sum += n.charCodeAt(i);
   const color = AVATAR_COLORS[sum % AVATAR_COLORS.length];
-  return '<div style="flex-shrink:0;width:22px;height:22px;border-radius:50%;background:' + color + '22;border:1px solid ' + color + '55;color:' + color + ';display:flex;align-items:center;justify-content:center;font-size:8px;font-family:\'Press Start 2P\',monospace">' + escHtml(letter) + '</div>';
+  return '<div style="flex-shrink:0;width:22px;height:22px;border-radius:50%;background:' + color + '22;border:1px solid ' + color + '55;color:' + color + ';display:flex;align-items:center;justify-content:center;font-size:14px;font-family:\'Press Start 2P\',monospace">' + escHtml(letter) + '</div>';
 }
 
 async function loadAdminIdentity() {
@@ -4723,7 +4679,7 @@ async function saveAdminIdentity() {
 function renderChatMessages(messages, attachments) {
   var box = document.getElementById('chatMessages');
   if (!messages || !messages.length) {
-    box.innerHTML = '<div style="font-size:7px;color:rgba(255,200,200,0.3);text-align:center;padding:30px">Сообщений пока нет</div>';
+    box.innerHTML = '<div style="font-size:14px;color:rgba(229,230,235,0.7);text-align:center;padding:30px">Сообщений пока нет</div>';
     return;
   }
   var attMap = {};
@@ -4738,14 +4694,14 @@ function renderChatMessages(messages, attachments) {
     var animStyle = isNew ? 'animation:msgIn .28s cubic-bezier(.22,.61,.36,1);' : '';
     if (m.author_id === 'system') {
       return '<div style="align-self:center;max-width:92%;text-align:center;padding:2px 10px;' + animStyle + '">' +
-        '<div style="font-size:6px;font-style:italic;color:rgba(255,180,180,0.5);line-height:1.6">' + escHtml(m.content || '') + '</div>' +
+        '<div style="font-size:12px;font-style:italic;color:rgba(255,180,180,0.5);line-height:1.6">' + escHtml(m.content || '') + '</div>' +
       '</div>';
     }
     var isAdmin = m.author_id === 'admin';
     var isUser = !m.from_discord && !isAdmin;
     var atts = attMap[m.id] || [];
     var attHtml = atts.length ? '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">' + atts.map(function(a) {
-      return '<a href="' + a.discord_url + '" target="_blank" style="font-size:6px;padding:3px 7px;border-radius:5px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:rgba(200,200,255,0.7);text-decoration:none">' + (a.filename || 'файл') + ' ↓</a>';
+      return '<a href="' + a.discord_url + '" target="_blank" style="font-size:12px;padding:3px 7px;border-radius:5px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:rgba(200,200,255,0.7);text-decoration:none">' + escHtml(a.filename || 'файл') + ' ↓</a>';
     }).join('') + '</div>' : '';
     var align = isAdmin ? 'flex-end' : 'flex-start';
     var bg = isAdmin ? 'rgba(88,101,242,0.12)' : isUser ? 'rgba(255,0,0,0.08)' : 'rgba(255,255,255,0.04)';
@@ -4754,10 +4710,10 @@ function renderChatMessages(messages, attachments) {
     var author = isAdmin ? '👑 ' + escHtml(authorName) : isUser ? '👤 ' + escHtml(authorName) : '🤖 ' + escHtml(authorName);
     var time = m.created_at ? m.created_at.slice(11, 19) : '';
     var bubble = '<div style="max-width:100%;padding:10px 14px;border-radius:12px;background:' + bg + ';border:1px solid ' + border + '">' +
-      '<div style="font-size:6px;color:rgba(255,200,200,0.4);margin-bottom:4px">' + author + '</div>' +
-      '<div style="font-size:7px;color:rgba(255,220,220,0.9);line-height:1.6;font-family:sans-serif;word-break:break-word">' + escHtml(m.content || '') + '</div>' +
-      attHtml +
-      '<div style="font-size:5px;color:rgba(255,150,150,0.3);margin-top:4px;text-align:right;font-family:monospace">' + time + '</div>' +
+      '<div style="font-size:12px;color:rgba(229,230,235,0.7);margin-bottom:4px">' + author + '</div>' +
+      '<div style="font-size:14px;color:rgba(255,220,220,0.9);line-height:1.6;font-family:sans-serif;word-break:break-word">' + escHtml(m.content || '') + '</div>' +
+      deliveryNote(m) + attHtml +
+      '<div style="font-size:12px;color:rgba(255,150,150,0.3);margin-top:4px;text-align:right;font-family:monospace">' + time + '</div>' +
     '</div>';
     var avatar = isAdmin ? avatarFor(authorName, ADMIN_IDENTITY.avatar_url) : avatarFor(authorName);
     var rowContent = isAdmin ? (bubble + avatar) : (avatar + bubble);
@@ -4770,15 +4726,17 @@ function renderChatMessages(messages, attachments) {
 async function adminSendMsg() {
   var input = document.getElementById('chatMsgInput');
   var content = input.value.trim();
-  if (!content || !ACTIVE_CHAT_ORDER_ID) return;
+  if (!content || !ACTIVE_CHAT_ORDER_ID || input.disabled) return;
+  if(content.length>1700)return alert('Максимум 1700 символов. Раздели сообщение.');
   input.disabled = true;
   try {
-    await adminFetch(BOT_API + '/admin/order/' + ACTIVE_CHAT_ORDER_ID + '/message', {
+    const sent=await adminFetch(BOT_API + '/admin/order/' + ACTIVE_CHAT_ORDER_ID + '/message', {
       method: 'POST', body: { content: content }
     });
+    if(!sent.ok)throw Error('Ошибка '+sent.status);
     input.value = '';
     await pollChatMessages();
-  } catch(e) {}
+  } catch(e) {alert('Сообщение не отправлено. '+e.message)}
   input.disabled = false;
   input.focus();
 }
@@ -4790,6 +4748,7 @@ function adminUploadFile() {
   input.onchange = async function() {
     var file = input.files[0];
     if (!file) return;
+    if(!file.size||file.size>8*1024*1024)return alert('Выбери непустой файл до 8 МБ');
     var key = getAdminKey();
     var form = new FormData();
     form.append('order_id', ACTIVE_CHAT_ORDER_ID);
@@ -5502,39 +5461,8 @@ $id('wmDown').addEventListener('click', async () => { if (wmCurrent) { await mov
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && $id('workModal').classList.contains('open')) closeWorkModal(); });
 if (localStorage.getItem('mz_admin_key')) { fetchWorks().then(refreshPickers).catch(() => {}); }
 
-  // custom cursor: точка + кольцо (только мышь)
-  (function () {
-    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    const root = document.documentElement;
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const dot = document.createElement('div'); dot.className = 'cur-dot';
-    const ring = document.createElement('div'); ring.className = 'cur-ring';
-    document.body.append(ring, dot);
-    const INTERACTIVE = 'a, button, [onclick], [role="button"], label, summary, select, input[type=checkbox], input[type=radio], input[type=file], input[type=button], input[type=submit], .tab, .btn, .chip, .wcard, .gmem, .pcard, .rv-card, .wm-x, .wmove b, .gctl b';
-    let x = -100, y = -100, rx = -100, ry = -100, raf = 0, armed = false;
-    function loop() {
-      const k = calm ? 1 : 0.18;
-      rx += (x - rx) * k; ry += (y - ry) * k;
-      ring.style.transform = 'translate3d(' + rx.toFixed(1) + 'px,' + ry.toFixed(1) + 'px,0)';
-      raf = (Math.abs(x - rx) > 0.1 || Math.abs(y - ry) > 0.1) ? requestAnimationFrame(loop) : 0;
-    }
-    addEventListener('pointermove', (e) => {
-      if (e.pointerType && e.pointerType !== 'mouse') return;
-      if (!armed) { armed = true; rx = x = e.clientX; ry = y = e.clientY; root.classList.add('has-cursor'); }
-      x = e.clientX; y = e.clientY;
-      dot.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
-      root.classList.add('cur-on');
-      const t = e.target;
-      root.classList.toggle('cur-hover', !!(t.closest && t.closest(INTERACTIVE)));
-      root.classList.toggle('cur-text', !!(t.closest && t.closest('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=button]):not([type=submit]):not([type=range]), textarea')));
-      if (!raf) raf = requestAnimationFrame(loop);
-    }, { passive: true });
-    addEventListener('pointerdown', () => root.classList.add('cur-down'));
-    addEventListener('pointerup', () => root.classList.remove('cur-down'));
-    document.addEventListener('mouseleave', () => root.classList.remove('cur-on'));
-  })();
 </script>
-<script src="analytics.js?v=1.4.8"></script>
+<script src="analytics.js?v=1.4.9-ui"></script>
 <script src="monitor.js?v=1.4.8"></script>
 <script src="audit.js?v=1.4.8"></script>
 <script src="backup.js?v=1.4.8"></script>

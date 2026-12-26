@@ -167,8 +167,10 @@ async function checkMaintenance() {
   const toast = document.getElementById('maintToast');
   if (!toast) return;
   try {
-    const res  = await fetch(`${BAN_API}/maintenance-status`, { mode: 'cors' });
+    const res  = await fetch(BAN_API+'/maintenance-status', { mode: 'cors',signal:AbortSignal.timeout(8000) });
+    if(!res.ok) throw new Error();
     const data = await res.json();
+    window.dispatchEvent(new Event('mez-online'));
     if (data.on) {
       const msgEl   = document.getElementById('maintToastMsg');
       const titleEl = document.getElementById('maintToastTitle');
@@ -178,14 +180,16 @@ async function checkMaintenance() {
     } else {
       toast.style.transform = 'translateY(140%)';
     }
-  } catch(e) {}
+  } catch(e) { window.dispatchEvent(new Event('mez-offline')); }
 }
 
 setTimeout(hideLoadingGate, 6000);
 checkSiteBanOnLoad();
 setInterval(checkSiteBanOnLoad, 60000);
-checkMaintenance();
-setInterval(checkMaintenance, 60000);
+if(!document.currentScript?.hasAttribute('data-own-maintenance')){
+ checkMaintenance();
+ setInterval(checkMaintenance, 60000);
+}
 
 // --- PAYMENT_METHODS_START ---
 var PAYMENT_METHODS = [

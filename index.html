@@ -2938,7 +2938,7 @@
 <img src="cow.png" alt="cow" class="flying-cow" id="flyingCow" title="Жми на корову!">
 <audio id="cowSound" src="cow.mp3" preload="auto"></audio>
 
-<script src="common.js?v=1.4.8-ban1"></script>
+<script data-own-maintenance src="common.js?v=1.4.9"></script>
 
 <script>
 
@@ -3248,6 +3248,7 @@
   let myOrdersPanelOpen = false;
   function statusLabel(status) {
     const s = (status || 'new').toLowerCase();
+    if (s === 'archived') return {cls:'closed',text:'Архив'};
     if (s === 'closed' || s === 'cancelled' || s === 'canceled') return { cls: 'closed', text: 'Закрыт' };
     if (s === 'done' || s === 'completed' || s === 'finished')   return { cls: 'done',   text: 'Выполнен' };
     if (s === 'new')                                             return { cls: 'new',    text: 'Новый' };
@@ -3276,7 +3277,7 @@
       }
       list.innerHTML = orders.map(o => {
         const st = statusLabel(o.status);
-        const price = o.final_price || o.estimated_price || 0;
+        const price = o.final_price ?? o.estimated_price ?? 0;
         return `
           <div class="my-orders-item" onclick="window.location.href='order/?id=${encodeURIComponent(o.id)}'">
             <div class="my-orders-item-top">
@@ -4066,6 +4067,7 @@
         loadMyRoulettePromo(currentSession());
         status.innerHTML = 'Заказ #' + oid + ' создан! Перейти в <a href="/mezets.design/order/?id=' + oid + '" style="color:#ff5555">чат</a>';
         status.className = 'order-status ok';
+        if(data.discord_channel_pending) status.append(' Канал Discord пока не подключён. Повторно оформлять заказ не нужно.');
         document.getElementById('orderDesc').value = '';
         btn.textContent = 'Отправлено ✓';
         setTimeout(function() {

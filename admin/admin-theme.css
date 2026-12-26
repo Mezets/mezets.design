@@ -1,102 +1,195 @@
 /* MEZ admin theme: use the existing site font and card language across new sections. */
 #tabsBar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:22px}
-#tabsBar .tab{min-width:0;min-height:36px;font-size:7px;line-height:1.85;letter-spacing:0;padding:9px 5px;overflow-wrap:anywhere}
+#tabsBar .tab{min-width:0;min-height:36px;font-size:14px;line-height:1.85;letter-spacing:0;padding:9px 5px;overflow-wrap:anywhere}
 #analyticsMount,#monitorMount,#auditMount,#backupMount,#dataSearchMount,
-#analyticsMount *,#monitorMount *,#auditMount *,#backupMount *,#dataSearchMount *{font-family:'Press Start 2P',monospace!important;line-height:1.8;letter-spacing:0}
-#analyticsMount .mz-analytics{font-size:9px;margin:0 auto 28px;color:rgba(255,200,200,.85)}
+#analyticsMount *,#monitorMount *,#auditMount *,#backupMount *,#dataSearchMount *{font-family:system-ui,sans-serif!important;line-height:1.8;letter-spacing:0}
+#analyticsMount .mz-analytics{font-size:14px;margin:0 auto 28px;color:rgba(229,230,235,0.85)}
 #analyticsMount .ma-heading{font-size:15px!important;color:#ff2a2a;line-height:1.7;letter-spacing:1px}
-#analyticsMount .ma-subtitle,#analyticsMount .ma-status,#analyticsMount .ma-detail,#analyticsMount .ma-key,#analyticsMount .ma-note,#analyticsMount .ma-empty{font-size:8px!important;line-height:1.9}
-#analyticsMount .ma-kicker{font-size:7px!important;color:rgba(255,200,200,.45);margin-bottom:10px}
+#analyticsMount .ma-subtitle,#analyticsMount .ma-status,#analyticsMount .ma-detail,#analyticsMount .ma-key,#analyticsMount .ma-note,#analyticsMount .ma-empty{font-size:14px!important;line-height:1.9}
+#analyticsMount .ma-kicker{font-size:14px!important;color:rgba(229,230,235,0.7);margin-bottom:10px}
 #analyticsMount .ma-toolbar{margin:18px 0 13px}
 #analyticsMount .ma-controls{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;width:100%}
-#analyticsMount .ma-field{font-size:8px!important;display:flex;gap:8px;margin:0;min-width:142px;color:rgba(255,200,200,.62)}
-#analyticsMount .ma-controls select,#dataSearchMount input,#dataSearchMount select{font-size:8px!important;min-height:42px;padding:10px 12px;margin:0!important;border:1px solid rgba(255,0,0,.24);border-radius:10px;background:rgba(255,255,255,.04);color:rgba(255,200,200,.9);outline:none}
-#analyticsMount .ma-controls button,#dataSearchMount button{font-size:8px!important;min-height:42px;background:transparent;color:#ff3b3b;border:1px solid rgba(255,0,0,.32);border-radius:10px;margin:0!important}
+#analyticsMount .ma-field{font-size:14px!important;display:flex;gap:8px;margin:0;min-width:142px;color:rgba(229,230,235,0.7)}
+#analyticsMount .ma-controls select,#dataSearchMount input,#dataSearchMount select{font-size:14px!important;min-height:42px;padding:10px 12px;margin:0!important;border:1px solid rgba(255,0,0,.24);border-radius:10px;background:rgba(255,255,255,.04);color:rgba(229,230,235,0.9);outline:none}
+#analyticsMount .ma-controls button,#dataSearchMount button{font-size:14px!important;min-height:42px;background:transparent;color:#ff3b3b;border:1px solid rgba(255,0,0,.32);border-radius:10px;margin:0!important}
 #analyticsMount .ma-results{display:grid;gap:18px}
 #analyticsMount .ma-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0}
-#analyticsMount .ma-card,#analyticsMount .ma-panel{background:rgba(12,0,0,.82);border:1px solid rgba(255,0,0,.22);border-radius:18px;box-shadow:0 0 40px rgba(255,0,0,.06);padding:20px;min-width:0}
+#analyticsMount .ma-card,#analyticsMount .ma-panel{background:#18191d;border:1px solid rgba(255,0,0,.22);border-radius:18px;padding:20px;min-width:0}
 #analyticsMount .ma-card{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:126px}
 #analyticsMount .ma-card p{margin:0}
-#analyticsMount .ma-label{font-size:9px!important;line-height:1.85;color:rgba(255,200,200,.65);font-weight:normal}
+#analyticsMount .ma-label{font-size:14px!important;line-height:1.85;color:rgba(229,230,235,0.7);font-weight:normal}
 #analyticsMount .ma-value{font-size:clamp(16px,2.1vw,22px)!important;letter-spacing:-.4px;line-height:1.6;color:#ffdddd;font-weight:normal}
 #analyticsMount .ma-panel h3{font-size:10px!important;line-height:1.85;margin:0 0 16px;color:#ff2a2a;font-weight:normal}
 #analyticsMount .ma-panels{gap:16px;margin:0;grid-template-columns:repeat(2,minmax(0,1fr))}
 #analyticsMount .ma-chart-empty{padding:18px 12px;margin:12px 0 0;border-radius:10px;background:rgba(255,0,0,.035);border:1px dashed rgba(255,0,0,.18);text-align:center}
 #analyticsMount .ma-key{margin-top:14px;gap:16px}
-#analyticsMount .ma-x,#analyticsMount .ma-col-total{font-size:7px!important;line-height:1.5}
-#analyticsMount .ma-rank-row,#analyticsMount .ma-table,#analyticsMount .ma-table th,#analyticsMount .ma-table td,#analyticsMount details{font-size:8px!important;line-height:1.85}
+#analyticsMount .ma-x,#analyticsMount .ma-col-total{font-size:14px!important;line-height:1.5}
+#analyticsMount .ma-rank-row,#analyticsMount .ma-table,#analyticsMount .ma-table th,#analyticsMount .ma-table td,#analyticsMount details{font-size:14px!important;line-height:1.85}
 #analyticsMount .ma-table th,#analyticsMount .ma-table td{padding:11px 8px}
-#analyticsMount .ma-note{margin:0;padding:16px 18px;background:rgba(12,0,0,.82);border-color:rgba(255,0,0,.22)}
+#analyticsMount .ma-note{margin:0;padding:16px 18px;background:#18191d;border-color:rgba(255,0,0,.22)}
 #monitorMount .card,#auditMount .card,#backupMount .card,#dataSearchMount .card{padding:28px 24px;margin:0 0 20px;line-height:1.85}
 #monitorMount h2,#monitorMount h3,#backupMount h2,#backupMount .card-title,#auditMount .card-title,#dataSearchMount .card-title{font-size:10px!important;color:#ff2a2a!important;line-height:1.85;margin:0 0 20px!important;font-weight:normal}
-#monitorMount .card div,#monitorMount .card p,#backupMount .card p,#backupMount .card li,#auditMount .mz-audit-note,#auditMount .mz-audit-status,#auditMount .mz-audit-field,#auditMount .mz-audit-table td,#auditMount .mz-audit-table th,#dataSearchMount .card p,#dataSearchMount .card td,#dataSearchMount .card th,#dataSearchMount .card span{font-size:8px!important;line-height:1.9}
-#monitorMount .card strong,#backupMount .card strong,#dataSearchMount .card strong{font-size:9px!important;line-height:1.9}
-#auditMount .mz-audit-field input,#auditMount .mz-audit-field select{font-size:8px!important;min-height:40px}
-#auditMount .mz-audit-controls button,#auditMount .mz-audit-pager button{font-size:8px!important;min-height:40px}
-#dataSearchMount .card>p{margin:0 0 16px!important;color:rgba(255,200,200,.58)!important}
+#monitorMount .card div,#monitorMount .card p,#backupMount .card p,#backupMount .card li,#auditMount .mz-audit-note,#auditMount .mz-audit-status,#auditMount .mz-audit-field,#auditMount .mz-audit-table td,#auditMount .mz-audit-table th,#dataSearchMount .card p,#dataSearchMount .card td,#dataSearchMount .card th,#dataSearchMount .card span{font-size:14px!important;line-height:1.9}
+#monitorMount .card strong,#backupMount .card strong,#dataSearchMount .card strong{font-size:14px!important;line-height:1.9}
+#auditMount .mz-audit-field input,#auditMount .mz-audit-field select{font-size:14px!important;min-height:40px}
+#auditMount .mz-audit-controls button,#auditMount .mz-audit-pager button{font-size:14px!important;min-height:40px}
+#dataSearchMount .card>p{margin:0 0 16px!important;color:rgba(229,230,235,0.7)!important}
 #dataSearchMount .mz-data-search-form{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important;margin-bottom:14px}
-#dataSearchMount .mz-data-search-form label{margin:0;font-size:8px;line-height:1.8}
+#dataSearchMount .mz-data-search-form label{margin:0;font-size:14px;line-height:1.8}
 #dataSearchMount .mz-data-search-form button{width:100%!important;align-self:end}
 #dataSearchMount .mz-data-search-status{padding:10px 0;margin:6px 0!important}
-#dataSearchMount .mz-data-search-pager{margin:16px 0 0;font-size:8px!important}
+#dataSearchMount .mz-data-search-pager{margin:16px 0 0;font-size:14px!important}
 #dataSearchMount .card table th,#dataSearchMount .card table td{padding:12px 9px!important}
 @media(max-width:900px){#tabsBar{grid-template-columns:repeat(3,minmax(0,1fr))}#analyticsMount .ma-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#analyticsMount .ma-panels{grid-template-columns:1fr}#dataSearchMount .mz-data-search-form{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-@media(max-width:480px){#tabsBar .tab{font-size:6px}#analyticsMount .ma-results{gap:14px}#analyticsMount .ma-grid{gap:9px}#analyticsMount .ma-card,#analyticsMount .ma-panel{padding:13px;border-radius:13px}#analyticsMount .ma-value{font-size:15px!important}#analyticsMount .ma-field{min-width:0;width:calc(50% - 6px)}#analyticsMount .ma-controls button{width:calc(50% - 6px);align-self:flex-end}#monitorMount .card,#auditMount .card,#backupMount .card,#dataSearchMount .card{padding:18px 13px}#dataSearchMount .mz-data-search-form{grid-template-columns:1fr!important}}
+@media(max-width:480px){#tabsBar .tab{font-size:12px}#analyticsMount .ma-results{gap:14px}#analyticsMount .ma-grid{gap:9px}#analyticsMount .ma-card,#analyticsMount .ma-panel{padding:13px;border-radius:13px}#analyticsMount .ma-value{font-size:15px!important}#analyticsMount .ma-field{min-width:0;width:calc(50% - 6px)}#analyticsMount .ma-controls button{width:calc(50% - 6px);align-self:flex-end}#monitorMount .card,#auditMount .card,#backupMount .card,#dataSearchMount .card{padding:18px 13px}#dataSearchMount .mz-data-search-form{grid-template-columns:1fr!important}}
 /* Stable shared shell; no tab-dependent narrowing or navigation jump. */
 .wrap.wrap-wide{max-width:1180px!important;width:100%;transition:none}
 #auditMount .mz-audit-controls{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:12px!important;align-items:end;margin:18px 0!important}
-#auditMount .mz-audit-field input,#auditMount .mz-audit-field select{height:42px;width:100%;padding:10px 12px!important;margin:0!important;border:1px solid rgba(255,0,0,.24);border-radius:10px;background:rgba(255,255,255,.04);color:rgba(255,200,200,.9);color-scheme:dark;box-sizing:border-box;line-height:1.8!important}
+#auditMount .mz-audit-field input,#auditMount .mz-audit-field select{height:42px;width:100%;padding:10px 12px!important;margin:0!important;border:1px solid rgba(255,0,0,.24);border-radius:10px;background:rgba(255,255,255,.04);color:rgba(229,230,235,0.9);color-scheme:dark;box-sizing:border-box;line-height:1.8!important}
 #auditMount input[type=date]::-webkit-calendar-picker-indicator{opacity:.65;cursor:pointer}
 #auditMount .mz-audit-field{min-width:0!important;gap:7px!important;margin:0!important}
-#auditMount .mz-audit-note{margin:8px 0!important;font-size:8px!important;line-height:1.9}
+#auditMount .mz-audit-note{margin:8px 0!important;font-size:14px!important;line-height:1.9}
 #auditMount .mz-audit-status{min-height:17px;margin:6px 0!important}
-#auditMount .mz-audit-pager{margin:16px 0 0!important;font-size:8px!important}
+#auditMount .mz-audit-pager{margin:16px 0 0!important;font-size:14px!important}
 #backupMount .card{max-width:none!important}
-#backupMount .card p{margin:8px 0!important;font-size:9px!important;line-height:1.9}
-#backupMount .card details{font-size:8px!important;line-height:2;background:rgba(255,0,0,.025);border:1px solid rgba(255,0,0,.16)!important;border-radius:12px;padding:14px!important;margin-top:18px!important}
-#backupMount .card details summary{font-size:8px!important;color:#ff8f8f;cursor:pointer}
-#backupMount .card details li{font-size:8px!important;margin:9px 0;line-height:2}
+#backupMount .card p{margin:8px 0!important;font-size:14px!important;line-height:1.9}
+#backupMount .card details{font-size:14px!important;line-height:2;background:rgba(255,0,0,.025);border:1px solid rgba(255,0,0,.16)!important;border-radius:12px;padding:14px!important;margin-top:18px!important}
+#backupMount .card details summary{font-size:14px!important;color:#ff8f8f;cursor:pointer}
+#backupMount .card details li{font-size:14px!important;margin:9px 0;line-height:2}
 #backupMount .mz-backup-warning{color:#ff8585!important;border:1px solid rgba(255,0,0,.19);border-radius:9px;padding:12px;line-height:1.9}
 #monitorMount .mz-monitor-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
-#monitorMount .mz-monitor-metric{background:rgba(12,0,0,.82)!important;border:1px solid rgba(255,0,0,.22)!important;border-radius:14px!important;padding:16px!important;min-height:110px}
+#monitorMount .mz-monitor-metric{background:#18191d!important;border:1px solid rgba(255,0,0,.22)!important;border-radius:14px!important;padding:16px!important;min-height:110px}
 #monitorMount .card .mz-monitor-value{font-size:13px!important;line-height:1.7!important}
 @media(max-width:900px){#auditMount .mz-audit-controls{grid-template-columns:repeat(2,minmax(0,1fr))}#monitorMount .mz-monitor-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:480px){#auditMount .mz-audit-controls{grid-template-columns:1fr}#monitorMount .mz-monitor-grid{grid-template-columns:1fr!important}}
 /* Clear filter choices and accessible dark native lists in all other admin controls. */
 #mainScreen select{color-scheme:dark;cursor:pointer;background-color:#180808;color:#fce0e0}
-#mainScreen select option,#mainScreen select optgroup{background-color:#180808!important;color:#ffe1e1!important;font-family:'Press Start 2P',monospace!important;font-size:10px;font-weight:400}
+#mainScreen select option,#mainScreen select optgroup{background-color:#180808!important;color:#ffe1e1!important;font-family:system-ui,sans-serif!important;font-size:10px;font-weight:400}
 #mainScreen select option:checked{background-color:#6b1010!important;color:#fff!important}
 #mainScreen select:disabled{cursor:default;opacity:.72}
 #mainScreen select:focus-visible{outline:2px solid #ff6464;outline-offset:2px}
 #analyticsMount .ma-controls{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:end}
 #analyticsMount .ma-field{width:auto!important;min-width:0!important;margin:0!important;gap:8px;align-self:start}
-#analyticsMount .ma-field-title{font-size:9px;color:#edbbbb;line-height:1.9}
+#analyticsMount .ma-field-title{font-size:14px;color:#edbbbb;line-height:1.9}
 #analyticsMount .ma-segments{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:5px;border:1px solid rgba(255,0,0,.22);border-radius:11px;background:#100404;min-height:44px}
-#analyticsMount .ma-segments .ma-segment{flex:1 1 auto;min-height:32px!important;width:auto!important;font-size:8px!important;letter-spacing:0;line-height:1.6;border:1px solid transparent!important;padding:7px 8px!important;background:transparent!important;color:#e4baba!important;border-radius:7px;margin:0!important;font-weight:400;white-space:nowrap;cursor:pointer}
+#analyticsMount .ma-segments .ma-segment{flex:1 1 auto;min-height:32px!important;width:auto!important;font-size:14px!important;letter-spacing:0;line-height:1.6;border:1px solid transparent!important;padding:7px 8px!important;background:transparent!important;color:#e4baba!important;border-radius:7px;margin:0!important;font-weight:400;white-space:nowrap;cursor:pointer}
 #analyticsMount .ma-segment:hover{background:#300b0b!important;border-color:#642222!important;color:#fff!important}
-#analyticsMount .ma-segment.is-active{background:#5b1010!important;border-color:#da4444!important;color:#fff0f0!important;box-shadow:0 0 12px rgba(255,0,0,.12)}
+#analyticsMount .ma-segment.is-active{background:#5b1010!important;border-color:#da4444!important;color:#fff0f0!important;}
 #analyticsMount .ma-segment:focus-visible{outline:2px solid #ff8a8a;outline-offset:2px}
 #analyticsMount .ma-controls .ma-refresh{grid-column:1/-1;justify-self:end;width:auto!important;min-height:34px!important;padding:7px 12px!important;font-weight:400}
-#analyticsMount .ma-table,#analyticsMount .ma-table th,#analyticsMount .ma-table td{font-size:9px!important;line-height:1.95;color:#f0d0d0;font-weight:400;letter-spacing:0}
+#analyticsMount .ma-table,#analyticsMount .ma-table th,#analyticsMount .ma-table td{font-size:14px!important;line-height:1.95;color:#f0d0d0;font-weight:400;letter-spacing:0}
 #analyticsMount .ma-table th:first-child,#analyticsMount .ma-table td:first-child{font-weight:400}
-#analyticsMount .ma-table thead th{color:#ff8989;background:rgba(255,0,0,.07);font-size:8px!important;padding:11px 10px!important}
+#analyticsMount .ma-table thead th{color:#ff8989;background:rgba(255,0,0,.07);font-size:14px!important;padding:11px 10px!important}
 #analyticsMount .ma-table tbody tr:nth-child(even){background:rgba(255,90,90,.035)}
 #analyticsMount .ma-table td,#analyticsMount .ma-table tbody th{padding:10px!important;border-top:1px solid rgba(255,105,105,.17);overflow-wrap:anywhere;white-space:normal}
 #analyticsMount .ma-table td:last-child{color:#ffeded;text-align:right;font-size:10px!important}
-#analyticsMount .ma-detail,#analyticsMount .ma-note,#analyticsMount .ma-empty{color:#d8b2b2;font-weight:400;font-size:9px!important;line-height:1.95}
+#analyticsMount .ma-detail,#analyticsMount .ma-note,#analyticsMount .ma-empty{color:#d8b2b2;font-weight:400;font-size:14px!important;line-height:1.95}
 #analyticsMount .ma-spin-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:16px 0 0;align-items:start}
 #analyticsMount .ma-spin-grid .ma-table{min-width:0}
-#auditMount .mz-audit-table td,#auditMount .mz-audit-table th,#dataSearchMount .card table th,#dataSearchMount .card table td{font-size:9px!important;line-height:1.95;font-weight:400!important;color:#f0d0d0}
+#auditMount .mz-audit-table td,#auditMount .mz-audit-table th,#dataSearchMount .card table th,#dataSearchMount .card table td{font-size:14px!important;line-height:1.95;font-weight:400!important;color:#f0d0d0}
 #auditMount .mz-audit-table th,#dataSearchMount .card table th{color:#ff8989!important;background:rgba(255,0,0,.06)}
 @media(max-width:900px){#analyticsMount .ma-controls{grid-template-columns:1fr;gap:11px}#analyticsMount .ma-spin-grid{grid-template-columns:1fr}#analyticsMount .ma-controls .ma-refresh{justify-self:end}}
-@media(max-width:480px){#analyticsMount .ma-segment{font-size:7px!important}#analyticsMount .ma-table td,#analyticsMount .ma-table tbody th{padding:9px 5px!important}}
+@media(max-width:480px){#analyticsMount .ma-segment{font-size:14px!important}#analyticsMount .ma-table td,#analyticsMount .ma-table tbody th{padding:9px 5px!important}}
 /* Clear identity review near the user's chosen record, not below a 50-row table. */
 .mz-data-results table{min-width:1100px!important}.mz-data-results [data-column=id],.mz-data-results [data-column=discord_id]{white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important}.mz-data-results [data-column=id]{min-width:55px}.mz-data-results [data-column=discord_id]{min-width:185px}.mz-data-results [data-column=username]{min-width:190px;overflow-wrap:break-word!important}.mz-data-results [data-column=created_at]{min-width:132px}.mz-data-results [data-column=source]{min-width:130px}
-.mz-id-overlay{position:fixed;inset:0;display:grid;place-items:center;z-index:95000;background:rgba(0,0,0,.82);backdrop-filter:blur(8px);padding:16px}.mz-id-modal{font-family:'Press Start 2P',monospace;font-size:9px;line-height:1.9;color:#f5d6d6;width:min(760px,100%);max-height:85vh;overflow:auto;background:#150505;border:1px solid rgba(255,60,60,.55);border-radius:18px;padding:24px;box-shadow:0 0 42px rgba(255,30,30,.19)}.mz-id-head{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid rgba(255,60,60,.16);margin-bottom:16px;padding-bottom:14px}.mz-id-head h2{font-size:11px;color:#ff5555;line-height:1.9;overflow-wrap:anywhere}.mz-id-head button{width:auto}.mz-id-content>p{margin:12px 0;color:#dec2c2;line-height:1.9}.mz-id-candidate{border:1px solid rgba(255,0,0,.2);background:rgba(255,0,0,.03);border-radius:11px;padding:13px;margin:10px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.mz-id-candidate strong{font-size:9px;color:#ffd9d9}.mz-id-candidate p{margin:7px 0 0;font-size:8px;white-space:nowrap;color:#c7a6a6}.mz-id-candidate .btn{width:auto}.mz-id-manual{display:flex;align-items:center;gap:10px;margin-top:16px}.mz-id-manual input{flex:1;margin:0;font:8px/1.8 'Press Start 2P',monospace;background:rgba(255,255,255,.04);border:1px solid rgba(255,0,0,.22);border-radius:10px;padding:12px;color:#f6d5d5;min-width:0}.mz-id-matches{display:grid;gap:8px;margin:16px 0;max-height:260px;overflow:auto}.mz-id-match{display:flex;gap:10px;align-items:center;border:1px solid rgba(255,0,0,.18);border-radius:9px;padding:12px;font-size:8px;color:#f4d0d0;cursor:pointer;margin:0}.mz-id-match input{flex-shrink:0;accent-color:#e42a2a;width:16px;height:16px}.mz-id-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}.mz-id-actions .btn{width:auto}.mz-id-modal button:focus-visible{outline:2px solid #ff8989;outline-offset:3px}@media(max-width:480px){.mz-id-modal{padding:16px}.mz-id-manual{flex-direction:column;align-items:stretch}.mz-id-actions{flex-wrap:wrap}}
+.mz-id-overlay{position:fixed;inset:0;display:grid;place-items:center;z-index:95000;background:rgba(0,0,0,.82);backdrop-filter:blur(8px);padding:16px}.mz-id-modal{font-family:system-ui,sans-serif;font-size:14px;line-height:1.9;color:#f5d6d6;width:min(760px,100%);max-height:85vh;overflow:auto;background:#150505;border:1px solid rgba(255,60,60,.55);border-radius:18px;padding:24px;}.mz-id-head{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid rgba(255,60,60,.16);margin-bottom:16px;padding-bottom:14px}.mz-id-head h2{font-size:11px;color:#ff5555;line-height:1.9;overflow-wrap:anywhere}.mz-id-head button{width:auto}.mz-id-content>p{margin:12px 0;color:#dec2c2;line-height:1.9}.mz-id-candidate{border:1px solid rgba(255,0,0,.2);background:rgba(255,0,0,.03);border-radius:11px;padding:13px;margin:10px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.mz-id-candidate strong{font-size:14px;color:#ffd9d9}.mz-id-candidate p{margin:7px 0 0;font-size:14px;white-space:nowrap;color:#c7a6a6}.mz-id-candidate .btn{width:auto}.mz-id-manual{display:flex;align-items:center;gap:10px;margin-top:16px}.mz-id-manual input{flex:1;margin:0;font:8px/1.8 system-ui,sans-serif;background:rgba(255,255,255,.04);border:1px solid rgba(255,0,0,.22);border-radius:10px;padding:12px;color:#f6d5d5;min-width:0}.mz-id-matches{display:grid;gap:8px;margin:16px 0;max-height:260px;overflow:auto}.mz-id-match{display:flex;gap:10px;align-items:center;border:1px solid rgba(255,0,0,.18);border-radius:9px;padding:12px;font-size:14px;color:#f4d0d0;cursor:pointer;margin:0}.mz-id-match input{flex-shrink:0;accent-color:#e42a2a;width:16px;height:16px}.mz-id-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}.mz-id-actions .btn{width:auto}.mz-id-modal button:focus-visible{outline:2px solid #ff8989;outline-offset:3px}@media(max-width:480px){.mz-id-modal{padding:16px}.mz-id-manual{flex-direction:column;align-items:stretch}.mz-id-actions{flex-wrap:wrap}}
 /* The database editor distinguishes editable cells and keeps Save in reach. */
-#dbTableWrap .db-table td.db-row-actions,#dbTableWrap .db-table th:last-child{position:sticky;right:0;z-index:2;background:#160606;border-left:1px solid rgba(255,60,60,.3);min-width:76px;text-align:center;box-shadow:-7px 0 15px rgba(0,0,0,.26)}
+#dbTableWrap .db-table td.db-row-actions,#dbTableWrap .db-table th:last-child{position:sticky;right:0;z-index:2;background:#160606;border-left:1px solid rgba(255,60,60,.3);min-width:76px;text-align:center;}
 #dbTableWrap .db-table input:not([readonly]),#dbTableWrap .db-table select:not(:disabled){background:rgba(255,70,70,.045);border-color:rgba(255,60,60,.25);cursor:text;color:#ffe1e1}
 #dbTableWrap .db-table select:not(:disabled){cursor:pointer}
 #dbTableWrap .db-table input[readonly],#dbTableWrap .db-table select:disabled{opacity:.62;cursor:default}
 #dbTableWrap .db-table tr.dirty input:not([readonly]),#dbTableWrap .db-table tr.dirty select:not(:disabled){border-color:#b25034}
 #dbSaveAll{min-height:38px;white-space:normal;line-height:1.75}
+
+/* Admin workspace */
+:root{color-scheme:dark;--base:#101114;--surface:#191a1f;--line:#34363f;--text:#f2f2f5;--muted:#b3b6c1;--accent:#ff686d}
+html,body{background:var(--base);color:var(--text);font:14px/1.5 system-ui,sans-serif}
+body *{letter-spacing:normal!important;text-transform:none!important;scrollbar-width:thin;scrollbar-color:#454752 transparent}
+.wrap{padding:24px 24px 64px;max-width:510px}
+.wrap.wrap-wide{max-width:1250px}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:24px;min-height:36px}
+.brand strong{font-size:21px;letter-spacing:-.6px!important}
+.brand span{color:var(--muted);margin-left:6px}
+#mainScreen>.exit{position:absolute;right:24px;top:24px;width:auto;margin:0}
+#tabsBar{gap:4px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:20px}
+#tabsBar .tab{font-size:14px;font-weight:500;line-height:1.3;padding:10px 6px;border:0;border-radius:7px;background:transparent;color:var(--muted);margin:0;transform:none}
+#tabsBar .tab:hover,.work-item[role=button]:hover{background:#24262c;color:white}
+#tabsBar .tab.active{background:#382126;color:#ff9698}
+.card,.mz-id-modal,#orderChatOverlay>div{background:var(--surface)!important;border:0!important;border-radius:14px!important;padding:22px;backdrop-filter:none}
+.card .card{padding:0}
+.card-title,body #mainScreen .card-title,#mainScreen #analyticsMount .ma-heading,#mainScreen #monitorMount :is(h2,h3),#mainScreen #backupMount h2{color:var(--text)!important;font-size:19px!important;font-weight:650;line-height:1.35;margin-bottom:16px!important}
+label,.work-file,.status{line-height:1.45;color:var(--muted)}
+.status:empty{display:none}
+body :is(button,input,textarea,select){font-family:inherit!important;font-size:14px!important;line-height:1.4;min-width:0}
+body :is(input:not([type=checkbox],[type=radio],[type=file],[type=color],[type=range]),select,textarea){background:#111216!important;border:1px solid #40424c!important;color:var(--text)!important;border-radius:7px!important;padding:9px 11px;min-height:39px}
+body :is(input,textarea)::placeholder{color:#9295a2}
+body option{background:var(--surface);color:var(--text)}
+body :focus-visible{outline:2px solid #ff8c90!important;outline-offset:2px}
+body .btn,#mainScreen #analyticsMount button,#mainScreen #dataSearchMount button{background:#24262d;border:1px solid #40424b;color:#f1f1f4;border-radius:7px;min-height:36px;padding:8px 13px;font-weight:500;transform:none;margin-top:0}
+body .btn:hover{background:#30323a;color:white;border-color:#646773;transform:none}
+body .btn:disabled{opacity:.55}
+#loginScreen .card>.btn,#orderFiltersForm [type=submit],#mainScreen #analyticsMount .ma-refresh{background:var(--accent);color:#1d0d10;border-color:transparent;font-weight:650}
+#loginScreen .card>.btn{margin-top:20px;width:100%;min-height:42px}
+#loginScreen .card{padding:28px}
+#loginScreen label{margin:16px 0 6px}
+#loginScreen input,.token-row .btn{margin:0;min-height:42px}
+.token-row .btn{width:auto;flex:none}
+.badge{background:transparent!important;color:var(--muted)!important;border:none!important;padding:0 4px;font-size:14px;vertical-align:middle}
+#orderFiltersForm{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
+#orderFiltersForm>div{margin:0!important}
+#orderFiltersForm>div:nth-child(2){grid-column:1/-1;grid-row:2}
+#orderFiltersForm label,#orderFiltersForm :is(input,select,button){margin:0;min-width:0!important}
+#orderFiltersForm button{height:40px}
+#ordersList{gap:0;max-height:58vh!important}
+#ordersList .work-item{padding:13px 10px;border:none;border-top:1px solid var(--line);border-radius:0;background:transparent}
+#ordersList .work-item:hover{background:#24262d}
+#ordersList .work-type{font-weight:600;color:var(--text)}
+#ordersList .work-type span{margin-left:10px}
+#ordersList .work-file{font-size:13px;color:var(--muted)}
+.order-summary{display:grid;grid-template-columns:2fr 1fr 1fr 100px;gap:8px;margin:4px 0}
+.order-summary>*{overflow-wrap:anywhere;white-space:normal}
+.order-summary b{text-align:right;color:var(--text)}
+.settings{margin:16px 0}
+.settings summary{cursor:pointer;padding:12px 0;font-weight:600}
+#mainScreen #analyticsMount :is(.ma-panel,.ma-card,.ma-note){background:var(--surface);border:0;border-radius:12px}
+#mainScreen #analyticsMount .ma-panel h3{font-size:16px!important;color:var(--text);font-weight:600}
+#mainScreen #analyticsMount .ma-value{font-size:24px!important;font-weight:620;color:white}
+#mainScreen #analyticsMount .ma-label{color:var(--muted)}
+#mainScreen #analyticsMount .ma-card{min-height:100px;gap:5px}
+#mainScreen #analyticsMount .ma-grid{grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr))}
+#mainScreen #analyticsMount .ma-controls>*{flex:1;min-width:130px}
+#mainScreen #analyticsMount .ma-controls button{flex:0 1 auto}
+#mainScreen .card table{font-variant-numeric:tabular-nums}
+#mainScreen .card th{text-align:left;color:var(--muted)}
+#mainScreen .card :is(th,td){border-color:var(--line)}
+@media(max-width:850px){
+ #tabsBar{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .wrap.wrap-wide{max-width:100%}
+ #mainScreen #analyticsMount .ma-panels{grid-template-columns:1fr}
+}
+@media(max-width:620px){
+ .wrap,.wrap.wrap-wide{padding:14px 12px 40px}
+ .brand{margin-bottom:14px}.brand span{display:none}
+ #mainScreen>.exit{top:14px;right:12px}
+ #tabsBar{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-bottom:12px;padding-bottom:10px}
+ #tabsBar .tab{font-size:13px!important;padding:7px 2px}
+ .card,#loginScreen .card,#mainScreen .card{padding:16px;min-width:0}
+ #orderFiltersForm{display:flex;flex-direction:column;align-items:stretch}
+ #orderFiltersForm>div:nth-child(2){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .order-summary{grid-template-columns:1fr 1fr}
+ .order-summary>:nth-child(even){text-align:right}
+ #orderChatOverlay{padding:4px!important}
+ #orderChatOverlay>div{padding:0}
+ #mainScreen .card>div[style*="display:flex"]{flex-wrap:wrap}
+}
+#orderFiltersForm :is(input,select){height:40px!important;margin-bottom:0!important;padding:8px 10px!important}
+#ordersList .work-file{white-space:normal;overflow:visible}
+#ordersList .work-item>span{color:var(--muted)!important}
+body .btn:hover:not(:disabled){transform:none}
+#mainScreen .tab-panel.active{animation:none}
+#ordersList .work-item>div{min-width:0}
+@media(max-width:370px){#tabsBar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.numbering>div{border:0!important;margin:0!important;padding:0!important}
+.numbering input{margin-bottom:0}
+#mainScreen .btn.btn-sm{min-height:36px}
